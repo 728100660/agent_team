@@ -24,8 +24,9 @@
 # 铁律：影响范围 > 1 个功能点 → 禁止 fast_lane；人工检查清单全部「通过」才允许授权 DONE。
 #       追溯链完整规则见 ai-team/standards/traceability.md。
 # 铁律：容器根仓库只管工作中心；code/ 与 worktrees/ 永不入库，lead 每次改完立即提交。
-# 铁律：子 agent 昂贵且工具行为各异 —— 默认串行，唯一并发例外是前后端开发（接口冻结后），
-#       禁止一轮派完整流水线，每个子 agent 派活描述第一行写工具调用预算（<= 25 次）。
+# 铁律：子 agent 昂贵且工具行为各异 —— 并发数恒为 1，无任何例外。
+#       禁止一轮派完整流水线，理由是质量门禁（人工确认点不能被跳过），不是省 token；
+#       每个子 agent 派活描述第一行写工具调用预算（<= 25 次）。
 #       工具相关实测事实与换工具自检见 ai-team/standards/tool-adapters.md，详见 dispatch_budget。
 
 version: 2
@@ -34,14 +35,15 @@ dispatch_budget:
   # 实测依据：2026-12-08 单任务派 6 个子 agent 并发，418 次模型调用 / 71m input，
   # 其中 pause_backend 单 agent 105 次调用 / 20.15m input。根因是子 agent
   # 继承父会话历史（首轮 10~14 万 token）+ 内部工具循环无上限。
-  # 默认串行。唯一允许并发的一对：backend-dev + frontend-dev。
-  # 理由：流水线其余角色是强顺序依赖（design -> dev -> review -> smoke -> knowledge），并发无意义；
-  # 前后端分属两个独立仓库，接口契约一旦冻结即可同时推进，并发省的是墙钟时间（不省钱）。
-  default_concurrent_subagents: 1
-  max_concurrent_subagents: 2
-  concurrent_exception: 仅 ARCHITECTURE 已确认、接口契约冻结、各自独立 worktree，且任务确实跨 geo-java + geo-vue 时，允许 backend-dev 与 frontend-dev 并发
+  # 并发数恒为 1，无例外。用户 2026-12-08 明确：默认并发就一个，前后端也不并发。
+  # 流水线角色是强顺序依赖（design -> dev -> review -> smoke -> knowledge），并发无意义；
+  # 前后端即使分属独立仓库也不并发——省下的墙钟时间不值得多一份上下文与失控风险。
+  max_concurrent_subagents: 1
   allow_full_pipeline_in_one_turn: false
   stage_by_stage: true
+  # 禁止一轮派完整流水线是质量门禁（UI_DESIGN / ARCHITECTURE 的人工确认不能被跳过），
+  # 不是省钱手段：派活方式不改变 token 乘数，串行不一定比并发省。
+  full_pipeline_ban_reason: 质量门禁，非省 token
   default_tool_call_budget: 25
   stop_at_budget: 20
   budget_rule: 到 20 次没定位到关键代码就停下，返回当前结论 + 卡在哪，不要继续钻
