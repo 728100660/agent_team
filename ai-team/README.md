@@ -102,6 +102,15 @@ pwsh -File .\ai-team\scripts\validate-traceability.ps1 -RunDir <worktree>\docs\a
 `01` 影响范围表与 `06` 人工检查清单的固定章节规则见 `ai-team\standards\traceability.md`，
 骨架在 `ai-team\templates\`。检查状态只有人能改，`-ForDone` 会拦住任何「待检查 / 不通过」。
 
+工作中心提交（lead 每次改完就调，**禁止 `git add -A`**）：
+
+```powershell
+pwsh -File .\ai-team\scripts\commit-workcenter.ps1 -TaskId <id> -Stage <阶段> -Message "做了什么"
+```
+
+脚本只 add 白名单路径，发现暂存区含 `code/` 或 `worktrees/` 会直接报错；
+`git log` 里每条提交带任务 ID 与阶段。
+
 ## 三个网关
 
 | 用途 | 网关 | provider id | Key 环境变量 |
