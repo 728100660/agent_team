@@ -49,10 +49,13 @@ try {
     }
 
     $allow = @(
-        '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md',
+        '.gitignore', '.gitattributes', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md',
         'ai-team', 'knowledge', 'docs', '.workbuddy/memory',
         '.opencode', '.claude', '.codex', '.cursor'
     )
+    $rootMd = @(Get-ChildItem -Path $root -Filter '*.md' -File -ErrorAction SilentlyContinue |
+                ForEach-Object { $_.Name })
+    if ($rootMd.Count -gt 0) { $allow += $rootMd }
     $denyPrefix = @('code/', 'worktrees/', 'geo-vue/', 'geo-vue-deps-backup-', 'claude-hub/')
 
     $staged = @(& git diff --cached --name-only)

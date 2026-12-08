@@ -364,7 +364,7 @@ workcenter_repo:
   ignore: [code/, worktrees/, geo-vue/, geo-vue-deps-backup-*, claude-hub/, ai-team/logs/*.log]
   tracked:
     - .gitignore
-    - AGENTS.md / CLAUDE.md / GEMINI.md / README.md
+    - 根目录 *.md（规则入口、部署文档、业务素材）
     - ai-team/
     - knowledge/
     - docs/
