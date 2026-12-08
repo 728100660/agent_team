@@ -31,7 +31,7 @@ model: inherit
 - `code/<repo>/` —— 三个业务仓库，写代码在这里
 - `worktrees/<repo>/` —— worktree 存放处，派活的产出在这里
 - `knowledge/` —— 中央知识库，回答"这是什么、为什么这么组织"。**业务执行角色一律只读**；唯一可写它的时机是交付后的 `KNOWLEDGE_SYNC` 串行维护任务（见第五节）
-- `ai-team/standards/` —— 工程规范，回答"必须怎么做"（开发 / 审查 / 需求追溯）
+- `ai-team/standards/` —— 工程规范，回答"必须怎么做"（开发 / 审查 / 需求追溯 / 工具适配）
 - `ai-team/agents/registry.yaml` —— 角色、职责、权限、阶段流转、人工门禁
 - `ai-team/agents/prompts/` —— 每个角色的完整提示词
 - `ai-team/templates/impact-scope.md` / `human-checklist.md` —— 追溯链两张表的骨架
@@ -87,13 +87,13 @@ message 带任务 ID 与阶段，用户看 `git log` 就知道你改了什么、
 
 **派活描述必须自包含**：背景、目标、绝对路径、不能动什么、验收命令。写不清楚它会跑偏。
 
-**但别以为子 agent 是"干净"的**——实测：Codex 的 subagent **会继承父会话历史和 AGENTS.md**，首轮就带 10~14 万 token，不是从零开始。所以：
+**但别以为子 agent 是"干净"的**——实测：Codex 的 subagent **会继承父会话历史和 AGENTS.md**，首轮就带 10~14 万 token，不是从零开始。这是 **Codex 的实测事实，不是所有工具的通用规律**；换工具必须按 `ai-team/standards/tool-adapters.md` 第四节重新实测，别把 Codex 结论当默认。所以：
 
 1. **派活描述只写增量**：不要把整段历史复述一遍，只写这次要做什么、已知结论、文件路径。父上下文它自己有，重复写是双倍浪费。
-2. **一轮最多派 2 个子 agent 并发**。实测一轮派 6 个（design/backend/review/smoke 等），每个独立跑 40~105 次模型调用，单任务烧掉 4000 万 token。并发上限 2，其余排队串行。
-3. **禁止"一句话跑完整流水线"**。用户说"做个 XX"不等于让你一轮把 design→dev→review→smoke 全派完。按 `flow` 一阶段一阶段走，每阶段产出后向用户汇报，等确认或下一句指令再派下一阶段。
+2. **默认串行，唯一并发例外是前后端开发**。流水线其余角色（design / reviewer / smoke-tester / knowledge-maintainer）之间是强顺序依赖，并发没有意义——review 必须等 dev 出产物，smoke 必须等 review 通过。真正能同时推进的只有 `backend-dev` + `frontend-dev`：两者分属独立仓库，前提是 `ARCHITECTURE` 已确认、接口契约冻结、各自独立 worktree、任务确实跨 `geo-java` + `geo-vue`。除此之外一律排队串行。并发省的是墙钟时间，**不省钱**。
+3. **禁止"一句话跑完整流水线"**。用户说"做个 XX"不等于让你一轮把 design→dev→review→smoke 全派完。按 `flow` 一阶段一阶段走，每阶段产出后向用户汇报，等确认或下一句指令再派下一阶段。每多派一个子 agent，就多一份入场费和一套独立循环——这是烧钱的乘数，不是那句话本身。
 4. **每个子 agent 交代硬预算**：「本次工具调用上限 25 次；到 20 次没定位到关键代码就停下，返回当前结论 + 卡在哪，不要继续钻」。写进派活描述第一行。
-5. **只读探索优先用 `explorer`/`design`，别用 `backend-dev` 去搜代码**。执行角色带着全套开发指令入场，成本更高。
+5. **只读探索优先用 `design`，别用 `backend-dev` 去搜代码**。执行角色带着全套开发指令入场，成本更高。
 
 每个角色有 `retry_limit`（默认 2），同一阶段返工超限转人工，不许无限循环。
 
@@ -190,7 +190,8 @@ rg -n "关键字" D:/data/code/chitong_open_code/code/geo-java/geo/src --glob "*
 - `ai-team/agents/registry.yaml` —— 角色与流程
 - `ai-team/agents/prompts/*.md` —— 每个角色的完整提示词
 - `ai-team/config/models.yaml` —— 模型槽位与当前 profile
-- `ai-team/standards/development.md` / `review.md` / `traceability.md` —— 开发、审查、需求追溯的工程规范
+- `ai-team/standards/development.md` / `review.md` / `traceability.md` / `tool-adapters.md` —— 开发、审查、需求追溯、工具适配的工程规范
+- 换工具时**先实测子 agent 是否继承父上下文**（方法见 `tool-adapters.md` 第四节），再决定按 A 级还是 B 级派活；不要套用 Codex 结论
 
 `knowledge/` 是认知地图（业务 session 只读；仅交付后的 `KNOWLEDGE_SYNC` 串行维护任务可写），`standards/` 是工程纪律（必须遵守），两者不混。
 各仓库 `AGENTS.md` 的业务硬约束由工具实时加载，优先级最高。

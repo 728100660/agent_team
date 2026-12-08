@@ -102,6 +102,10 @@ pwsh -File .\ai-team\scripts\validate-traceability.ps1 -RunDir <worktree>\docs\a
 `01` 影响范围表与 `06` 人工检查清单的固定章节规则见 `ai-team\standards\traceability.md`，
 骨架在 `ai-team\templates\`。检查状态只有人能改，`-ForDone` 会拦住任何「待检查 / 不通过」。
 
+子 agent 派活（默认串行，唯一并发例外是接口冻结后的前后端开发；预算规则见 `registry.yaml` 的
+`dispatch_budget`）。换工具时先按 `ai-team\standards\tool-adapters.md` 第四节实测子 agent 是否继承父上下文，
+再决定派活等级；Codex 的实测结论不能套用到别的工具。
+
 工作中心提交（lead 每次改完就调，**禁止 `git add -A`**）：
 
 ```powershell

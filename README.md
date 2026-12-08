@@ -16,6 +16,7 @@
 | `ai-team/standards/development.md` | 开发规范完整版：命名、AI 反模式、后端/SQL/前端/安全/性能纪律 |
 | `ai-team/standards/review.md` | 审查规范完整版：Google 六问、安全检查、测试审查、Merge Danger、问题分类 |
 | `ai-team/standards/traceability.md` | 需求追溯规范：影响范围表 → 人工检查清单 → DONE 门禁 |
+| `ai-team/standards/tool-adapters.md` | 工具适配规范：子 agent 是否继承上下文的实测事实表、换工具自检清单、成本模型 |
 | `ai-team/templates/impact-scope.md` / `human-checklist.md` | 两张表的骨架；固定章节标题与列名是机器契约，不许改写 |
 
 规范分两层，避免把几十节清单塞进每轮上下文（中转站没有 prompt 缓存）：
@@ -115,6 +116,8 @@ fast       快速修复/冒烟，要快、便宜
 - UI 设计与架构阶段后必须有用户原话确认，沉默不构成确认；`UI_DESIGN` 确认时 `01` 影响范围表一起拍板。
 - 影响功能点数 > 1 禁止 `fast_lane`；人工检查清单全部「通过」才允许授权 `DONE`，状态只能由人改。
 - 根仓库只管工作中心；每次改完立即用白名单脚本提交，`code/` 与 `worktrees/` 永不入库。
+- 子 agent 默认串行；唯一并发例外是接口冻结后的 `backend-dev` + `frontend-dev`；禁止一句话跑完整流水线。
+- 换工具先实测子 agent 行为（见 `tool-adapters.md` 第四节），不套用 Codex 结论。
 - 同一阶段返工最多 2 轮，超限转人工。
 
 ---
@@ -277,8 +280,11 @@ git -C code/geo-miniapp rev-parse --short HEAD
 1. 让工具读 `AGENTS.md`（几乎所有工具自动读）
 2. 若工具支持原生 subagent 定义：读 `registry.yaml` 拿字段，读 `prompts/<id>.md` 拿正文，建等价定义
 3. 不支持原生 subagent 也没关系：AGENTS.md 里已写明全部铁律，工具照样能按流程工作，只是没有角色隔离
+4. **实测子 agent 行为**：发一条极短任务派只读子 agent，读会话日志里它的首轮 input token（方法见
+   `ai-team/standards/tool-adapters.md` 第四节）。远大于任务描述说明继承父上下文 → 按 A 级派活
+   （只写增量、默认串行、交代调用预算）；同量级 → 按 B 级（描述自包含）。把结论回填事实表
 
-不需要为新工具改真相源。
+真相源不用为新工具改，但**工具行为事实表必须回填**——"子 agent 干不干净"是工具决定的，不是流程能保证的。
 
 ---
 
