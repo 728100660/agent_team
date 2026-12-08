@@ -24,8 +24,24 @@
 # 铁律：影响范围 > 1 个功能点 → 禁止 fast_lane；人工检查清单全部「通过」才允许授权 DONE。
 #       追溯链完整规则见 ai-team/standards/traceability.md。
 # 铁律：容器根仓库只管工作中心；code/ 与 worktrees/ 永不入库，lead 每次改完立即提交。
+# 铁律：子 agent 昂贵且会继承父上下文 —— 单轮并发 <= 2，禁止一轮派完整流水线，
+#       每个子 agent 派活描述第一行必须写工具调用预算（<= 25 次）。详见 dispatch_budget。
 
 version: 2
+
+dispatch_budget:
+  # 实测依据：2026-12-08 单任务派 6 个子 agent 并发，418 次模型调用 / 71m input，
+  # 其中 pause_backend 单 agent 105 次调用 / 20.15m input。根因是子 agent
+  # 继承父会话历史（首轮 10~14 万 token）+ 内部工具循环无上限。
+  max_concurrent_subagents: 2
+  allow_full_pipeline_in_one_turn: false
+  stage_by_stage: true
+  default_tool_call_budget: 25
+  stop_at_budget: 20
+  budget_rule: 到 20 次没定位到关键代码就停下，返回当前结论 + 卡在哪，不要继续钻
+  dispatch_message_rule: 只写本次增量（做什么、已知结论、路径、验收），不复述父会话历史
+  prefer_read_only_role: explorer_or_design
+  note: Codex 无"关闭上下文继承"的开关；工具定义约 7.1 万字符是固定成本，只能靠减少调用次数省
 
 roles:
   - id: lead

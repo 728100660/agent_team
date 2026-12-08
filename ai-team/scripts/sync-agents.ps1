@@ -208,6 +208,13 @@ if ($Target -in 'all', 'codex') {
         if ($r.code -eq 'deny') {
             $body += "`n`n本角色禁止修改业务代码。"
         }
+        # 子 agent 成本护栏：Codex subagent 会继承父会话历史，首轮即 10~14 万 token。
+        # 预算数值在 registry.yaml 的 dispatch_budget 段（真相源）；此处极简 YAML 解析器
+        # 不读该段，故数值同步写死在这里，改预算时两处一起改。
+        $body += "`n`n## 上下文预算（硬性）`n`n"
+        $body += "- 本轮工具调用上限 25 次；到 20 次还没定位到关键代码，立即停下返回当前结论 + 卡在哪，不要继续钻。`n"
+        $body += "- 你继承了父会话历史，不要重复复述背景；只处理本次增量任务。`n"
+        $body += "- 产出只回传结论与证据路径，不要把中间探索日志塞进回复。`n"
         $lines += 'developer_instructions = ' + (ConvertTo-Json $body -Compress)
         $file = Join-Path $codexDir ($r.id + '.toml')
         Write-Generated -Path $file -Content (($lines -join "`n") + "`n")
