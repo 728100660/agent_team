@@ -1,0 +1,10 @@
+---
+description: 飞哨 GEO 项目全局规则
+globs: **
+alwaysApply: true
+---
+
+项目规则以仓库根目录的 `AGENTS.md` 为准。本文件只作为 Cursor 的加载入口，不复制规则正文。
+角色定义与提示词真相源见 `ai-team/agents/registry.yaml` 与 `ai-team/agents/prompts/`。
+
+@AGENTS.md

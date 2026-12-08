@@ -1,0 +1,205 @@
+﻿src/app/(auth)/forgot-password/_components/forgot-password-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; showCloseButton: true; overlayC
+src/app/(auth)/forgot-password/_components/forgot-password-dialog.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/app/(auth)/login/_components/distribution-section.tsx|TS18046|'row' is of type 'unknown'.
+src/app/(auth)/login/_components/distribution-section.tsx|TS2322|Type '{ children: Element; initial: { opacity: number; y: number; }; animate: { 
+src/app/(auth)/login/_components/distribution-section.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/app/(auth)/login/_components/distribution-section.tsx|TS7006|Parameter 'sum' implicitly has an 'any' type.
+src/app/(auth)/login/_components/hero-copy.tsx|TS2322|Type '{ children: Element[]; initial: { opacity: number; y: number; }; animate: 
+src/app/(auth)/login/_components/landing/analytics-grid.tsx|TS2322|Type '{ children: Element[]; initial: { opacity: number; y: number; }; animate: 
+src/app/(auth)/login/_components/landing/geo-score-card.tsx|TS2322|Type '{ children: number; initial: { opacity: number; }; animate: { opacity: num
+src/app/(auth)/login/_components/landing/hero-section.tsx|TS2322|Type '{ children: Element[]; initial: { opacity: number; y: number; }; animate: 
+src/app/(auth)/login/_components/landing/landing-main-grid.tsx|TS2322|Type '{ children: Element[]; initial: { opacity: number; }; animate: { opacity: 
+src/app/(auth)/login/_components/landing/login-card.tsx|TS2322|Type '{ children: Element[]; ref: ForwardedRef<HTMLDivElement>; id: string; init
+src/app/(auth)/login/_components/landing/source-drawer.tsx|TS2322|Type '{ children: (Element | null)[]; initial: { x: string; }; animate: { x: num
+src/app/(auth)/login/_components/landing/source-drawer.tsx|TS2322|Type '{ type: "button"; "aria-label": string; initial: { opacity: number; }; ani
+src/app/(auth)/login/_components/landing/top-sources-card.tsx|TS2322|Type '{ children: Element; key: string; initial: { opacity: number; y: number; }
+src/app/(auth)/login/_components/login-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; showCloseButton: true; overlayC
+src/app/(auth)/login/_components/login-dialog.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/app/(auth)/login/_components/metric-row.tsx|TS2322|Type '{ children: Element; initial: { opacity: number; y: number; }; animate: { 
+src/app/(auth)/register/_components/register-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; showCloseButton: true; overlayC
+src/app/(auth)/register/_components/register-dialog.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/app/(dashboard)/access/menus/page.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS2322|Type '{ children: Element | null; className: string; }' is not assignable to typ
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS7006|Parameter 'attempt' implicitly has an 'any' type.
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS7006|Parameter 'command' implicitly has an 'any' type.
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS7006|Parameter 'job' implicitly has an 'any' type.
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS7006|Parameter 'node' implicitly has an 'any' type.
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS7006|Parameter 'variables' implicitly has an 'any' type.
+src/app/(dashboard)/access/mobile-rpa/page.tsx|TS7053|Element implicitly has an 'any' type because expression of type 'any' can't be u
+src/app/(dashboard)/access/roles/page.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/app/(dashboard)/access/roles/page.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/app/(dashboard)/access/rpa/page.tsx|TS7031|Binding element 'data' implicitly has an 'any' type.
+src/app/(dashboard)/access/rpa/page.tsx|TS7031|Binding element 'mobileSettings' implicitly has an 'any' type.
+src/app/(dashboard)/access/users/page.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/app/(dashboard)/brands/_components/brand-asset-card.tsx|TS2322|Type '{ children: Element[]; layout: true; initial: { opacity: number; y: number
+src/app/(dashboard)/brands/_components/brand-create-dialog.tsx|TS2322|Type '{ children: Element; asChild: true; }' is not assignable to type 'Intrinsi
+src/app/(dashboard)/brands/_components/brand-create-dialog.tsx|TS2322|Type '{ children: Element; dismissible: false; showCloseButton: false; overlayCl
+src/app/(dashboard)/brands/_components/brand-create-dialog.tsx|TS2322|Type '{ children: Element; initial: { opacity: number; scale: number; y: number;
+src/app/(dashboard)/brands/page.tsx|TS7006|Parameter 'b' implicitly has an 'any' type.
+src/app/(dashboard)/brands/page.tsx|TS7006|Parameter 'brand' implicitly has an 'any' type.
+src/app/(dashboard)/company-profile/page.tsx|TS7006|Parameter 'profile' implicitly has an 'any' type.
+src/app/(dashboard)/dashboard/_components/citation-source-propensity.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/app/(dashboard)/guides/page.tsx|TS2322|Type '{ children: (false | Element)[]; className: string; }' is not assignable t
+src/app/(dashboard)/insights/_components/feishu-ops-config-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/app/(dashboard)/insights/customers/[id]/page.tsx|TS7006|Parameter 'ev' implicitly has an 'any' type.
+src/app/(dashboard)/insights/customers/_components/operations-analytics.tsx|TS7006|Parameter 'row' implicitly has an 'any' type.
+src/app/(dashboard)/insights/customers/_components/operations-analytics.tsx|TS7031|Binding element 'signal' implicitly has an 'any' type.
+src/app/(dashboard)/insights/customers/_components/operations-user-details.tsx|TS2322|Type '{ children: any[]; className: string; onCloseAutoFocus: (event: any) => vo
+src/app/(dashboard)/insights/customers/_components/operations-user-details.tsx|TS7006|Parameter 'event' implicitly has an 'any' type.
+src/app/(dashboard)/insights/customers/_components/operations-user-details.tsx|TS7006|Parameter 'row' implicitly has an 'any' type.
+src/app/(dashboard)/insights/customers/_components/operations-user-details.tsx|TS7031|Binding element 'signal' implicitly has an 'any' type.
+src/app/(dashboard)/insights/customers/page.tsx|TS7006|Parameter 'data' implicitly has an 'any' type.
+src/app/(dashboard)/insights/customers/page.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/app/(dashboard)/insights/funnel/page.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/app/(dashboard)/insights/report-interest/page.tsx|TS7006|Parameter 'row' implicitly has an 'any' type.
+src/app/(dashboard)/prompt-pipeline/_components/create-prompt-version-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/app/(dashboard)/providers/_components/model-platform-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; showCloseButton: false; }' is no
+src/app/(dashboard)/providers/_components/model-platform-dialog.tsx|TS7006|Parameter 'row' implicitly has an 'any' type.
+src/app/(dashboard)/providers/_components/model-selection-mapping-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; overlayClassName: string; showCl
+src/app/(dashboard)/providers/_components/model-selection-mapping-dialog.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/app/(dashboard)/providers/_components/model-selection-mapping-dialog.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/app/(dashboard)/providers/_components/model-selection-mapping-dialog.tsx|TS7006|Parameter 'row' implicitly has an 'any' type.
+src/app/(dashboard)/providers/_components/platform-llm-chain-panel.tsx|TS7006|Parameter 'i' implicitly has an 'any' type.
+src/app/(dashboard)/providers/_components/platform-llm-chain-panel.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/app/(dashboard)/providers/page.tsx|TS7006|Parameter 'c' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_components/confirm-stage.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_components/confirm-stage.tsx|TS7006|Parameter 'major' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_components/confirm-stage.tsx|TS7006|Parameter 'model' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_components/confirm-stage.tsx|TS7006|Parameter 'section' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_hooks/use-first-diagnosis.ts|TS7006|Parameter 'attempt' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_hooks/use-first-diagnosis.ts|TS7006|Parameter 'current' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_hooks/use-first-diagnosis.ts|TS7006|Parameter 'data' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_hooks/use-first-diagnosis.ts|TS7006|Parameter 'error' implicitly has an 'any' type.
+src/app/(dashboard)/quick-start/_hooks/use-first-diagnosis.ts|TS7006|Parameter 'input' implicitly has an 'any' type.
+src/app/(dashboard)/reports/_components/briefing-cockpit-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; overlayClassName: string; showCl
+src/app/(dashboard)/reports/_components/briefing-cockpit-dialog.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/app/(dashboard)/reports/_components/briefing-cockpit-dialog.tsx|TS2322|Type '{ children: string[]; className: string; }' is not assignable to type 'Int
+src/app/(dashboard)/reports/_components/briefing-cockpit-dialog.tsx|TS7006|Parameter 'e' implicitly has an 'any' type.
+src/app/(dashboard)/reports/_components/briefing-dashboard/briefing-dashboard-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; overlayClassName: string; showCl
+src/app/(dashboard)/reports/_components/briefing-dashboard/briefing-dashboard-dialog.tsx|TS7006|Parameter 'e' implicitly has an 'any' type.
+src/app/(dashboard)/reports/_components/briefing-slide-preview-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; overlayClassName: string; showCl
+src/app/(dashboard)/reports/_components/briefing-slide-preview-dialog.tsx|TS7006|Parameter 'e' implicitly has an 'any' type.
+src/app/(dashboard)/reports/_components/competitor-metric-compare.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/app/(dashboard)/reports/_components/generate-report-dialog.tsx|TS2322|Type '{ children: Element | null; dismissible: false; showCloseButton: false; ov
+src/app/(dashboard)/reports/_components/generate-report-dialog.tsx|TS2322|Type '{ children: Element; asChild: true; }' is not assignable to type 'Intrinsi
+src/app/(dashboard)/reports/_components/generate-report-dialog.tsx|TS2322|Type '{ children: Element[]; key: string; initial: { opacity: number; scale: num
+src/app/(dashboard)/reports/_components/generate-report-dialog.tsx|TS7006|Parameter 't' implicitly has an 'any' type.
+src/app/(dashboard)/reports/_components/generate-report-task-pick.tsx|TS2322|Type '{ children: Element[]; key: string; layout: true; initial: { opacity: numb
+src/app/(dashboard)/reports/_components/report-brief-preview-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; showCloseButton: true; onOpenAut
+src/app/(dashboard)/reports/_components/report-brief-preview-dialog.tsx|TS7006|Parameter 'e' implicitly has an 'any' type.
+src/app/(dashboard)/reports/_components/report-executive-analysis-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; showCloseButton: true; onOpenAut
+src/app/(dashboard)/reports/_components/report-executive-analysis-dialog.tsx|TS7006|Parameter 'e' implicitly has an 'any' type.
+src/app/(dashboard)/reports/_components/report-pipeline-card.tsx|TS2322|Type '{ children: Element[]; initial: boolean | { opacity: number; y: number; };
+src/app/(dashboard)/reports/page.tsx|TS7006|Parameter 'a' implicitly has an 'any' type.
+src/app/(dashboard)/reports/page.tsx|TS7006|Parameter 'b' implicitly has an 'any' type.
+src/app/(dashboard)/reports/page.tsx|TS7006|Parameter 'index' implicitly has an 'any' type.
+src/app/(dashboard)/reports/page.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/app/(dashboard)/reports/page.tsx|TS7006|Parameter 'report' implicitly has an 'any' type.
+src/app/(dashboard)/reports/page.tsx|TS7006|Parameter 'row' implicitly has an 'any' type.
+src/app/(dashboard)/reports/page.tsx|TS7006|Parameter 's' implicitly has an 'any' type.
+src/app/(dashboard)/reports/page.tsx|TS7006|Parameter 'schedule' implicitly has an 'any' type.
+src/app/(dashboard)/scheduled-monitoring/_components/monitor-answer-compare.tsx|TS2322|Type '{ children: Element; className: string; "aria-label": string; title: strin
+src/app/(dashboard)/scheduled-monitoring/_components/monitor-answer-compare.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/app/(dashboard)/scheduled-monitoring/_components/monitor-answer-compare.tsx|TS2322|Type '{ className: string; }' is not assignable to type 'IntrinsicAttributes & D
+src/app/(dashboard)/scheduled-monitoring/_components/monitor-results.tsx|TS7006|Parameter 'row' implicitly has an 'any' type.
+src/app/(dashboard)/scheduled-monitoring/_components/monitor-results.tsx|TS7006|Parameter 'task' implicitly has an 'any' type.
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS2322|Type '{ children: (Element | null)[]; className: string; }' is not assignable to
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS2322|Type '{}' is not assignable to type 'ReactNode'.
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS2322|Type 'unknown' is not assignable to type 'string | undefined'.
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS7006|Parameter '_' implicitly has an 'any' type.
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS7006|Parameter 'error' implicitly has an 'any' type.
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS7006|Parameter 'row' implicitly has an 'any' type.
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS7006|Parameter 'task' implicitly has an 'any' type.
+src/app/(dashboard)/scheduled-monitoring/_components/plan-management.tsx|TS7006|Parameter 'variables' implicitly has an 'any' type.
+src/app/(dashboard)/settings/credit-adjustments/_components/credit-adjustments-view.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/app/(dashboard)/settings/recharge-orders/_components/recharge-orders-view.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/[id]/page.tsx|TS7006|Parameter 'option' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/_components/task-detail-insights.tsx|TS7006|Parameter 'brand' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/_components/task-detail-layout.tsx|TS7006|Parameter 'payload' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/_components/task-form-dialog.tsx|TS2322|Type '{ children: Element; asChild: true; }' is not assignable to type 'Intrinsi
+src/app/(dashboard)/tasks/_components/task-form-dialog.tsx|TS2322|Type '{ children: Element; dismissible: false; showCloseButton: false; overlayCl
+src/app/(dashboard)/tasks/_components/task-form-dialog.tsx|TS2322|Type '{ children: Element; initial: { opacity: number; scale: number; y: number;
+src/app/(dashboard)/tasks/_components/task-pipeline-card.tsx|TS2322|Type '{ children: Element[]; layout: true; initial: { opacity: number; y: number
+src/app/(dashboard)/tasks/_components/task-rerun-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/app/(dashboard)/tasks/page.tsx|TS7006|Parameter 'b' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/page.tsx|TS7006|Parameter 'brand' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/page.tsx|TS7006|Parameter 'index' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/page.tsx|TS7006|Parameter 'option' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/page.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/page.tsx|TS7006|Parameter 'schedule' implicitly has an 'any' type.
+src/app/(dashboard)/tasks/page.tsx|TS7006|Parameter 'task' implicitly has an 'any' type.
+src/app/demo/first-geo-flow/page.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/app/demo/first-geo-flow/page.tsx|TS2322|Type '{ children: Element[]; className: string; showCloseButton: true; }' is not
+src/app/flow-check/page.tsx|TS7031|Binding element 'queryKey' implicitly has an 'any' type.
+src/app/screen/_components/screen-login-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; overlayClassName: string; dismis
+src/app/screen/_components/screen-login-dialog.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/app/screen/_components/screen-platform-panel.tsx|TS7006|Parameter 'platform' implicitly has an 'any' type.
+src/components/activity/activity-campaign-modal.tsx|TS2322|Type '{ children: Element; showCloseButton: false; overlayClassName: string; cla
+src/components/activity/activity-campaign-modal.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/components/agent/report-panel.tsx|TS2322|Type '{ children: (false | Element)[]; className: string; }' is not assignable t
+src/components/agent/report-view.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/components/agent/workspace.tsx|TS2559|Type '{ children: ("" | Element | Element[] | undefined)[]; }' has no properties
+src/components/brands/brand-keyword-select-dialog.tsx|TS2322|Type '{ children: (Element | null)[]; dismissible: false; className: string; ove
+src/components/citation-links-expand-dialog.tsx|TS2322|Type '{ children: Element | null; showCloseButton: false; overlayClassName: stri
+src/components/citation-links-expand-dialog.tsx|TS2322|Type '{ children: Element; asChild: true; }' is not assignable to type 'Intrinsi
+src/components/citation-links-expand-dialog.tsx|TS2322|Type '{ children: Element[]; key: string; initial: { opacity: number; scale: num
+src/components/guides/guide-hub-dialog.tsx|TS2322|Type '{ children: (string | Element)[]; className: string; }' is not assignable 
+src/components/guides/guide-hub-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/components/guides/guide-record-save-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/components/industry/industry-cascader.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/components/landing/dimension-tabs.tsx|TS2322|Type '{ children: Element[]; key: string; initial: { opacity: number; y: number;
+src/components/landing/mobile-nav.tsx|TS2322|Type '{ children: Element[]; id: string; role: "dialog"; "aria-modal": "true"; "
+src/components/landing/mobile-nav.tsx|TS2322|Type '{ type: "button"; "aria-label": string; onClick: () => void; initial: { op
+src/components/layout/credit-balance-sync.tsx|TS7006|Parameter 'r' implicitly has an 'any' type.
+src/components/layout/credit-balance-sync.tsx|TS7006|Parameter 't' implicitly has an 'any' type.
+src/components/layout/notification-bell.tsx|TS2322|Type '{ children: Element[]; className: string; showCloseButton: true; }' is not
+src/components/layout/notification-bell.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/components/layout/notification-bell.tsx|TS2322|Type '{ children: string[]; className: string; }' is not assignable to type 'Int
+src/components/layout/notification-bell.tsx|TS7006|Parameter 'i' implicitly has an 'any' type.
+src/components/layout/notification-bell.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/components/model-response-markdown.tsx|TS7006|Parameter 'tag' implicitly has an 'any' type.
+src/components/providers/provider-dialog.tsx|TS2322|Type '{ children: Element | null; dismissible: false; showCloseButton: false; ov
+src/components/providers/provider-dialog.tsx|TS2322|Type '{ children: Element; asChild: true; }' is not assignable to type 'Intrinsi
+src/components/providers/provider-dialog.tsx|TS2322|Type '{ children: Element; initial: { opacity: number; scale: number; y: number;
+src/components/providers/provider-node-card.tsx|TS2322|Type '{ children: Element; layout: true; initial: { opacity: number; y: number; 
+src/components/recharge/invoice-request-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/components/recharge/recharge-pay-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; showCloseButton: true; }' is not
+src/components/system/role-menu-assign-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/components/system/sys-user-form-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/components/system/user-credit-adjust-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/components/system/user-domain-type-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/components/system/user-reset-password-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/components/system/user-role-assign-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/components/system/user-subscription-expiry-dialog.tsx|TS2322|Type '{ children: Element[]; dismissible: false; className: string; }' is not as
+src/components/task-result-detail-dialog.tsx|TS18046|'item' is of type 'unknown'.
+src/components/task-result-detail-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; onPointerDownOutside: (e: Pointe
+src/components/task-result-detail-dialog.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/components/task-result-detail-dialog.tsx|TS7006|Parameter 'index' implicitly has an 'any' type.
+src/components/task-result-detail-dialog.tsx|TS7006|Parameter 'item' implicitly has an 'any' type.
+src/components/ui/delete-confirm-dialog.tsx|TS2322|Type '{ children: Element; asChild: true; }' is not assignable to type 'Intrinsi
+src/components/ui/delete-confirm-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/components/ui/dialog.tsx|TS2322|Type '{ children: any; forceMount?: true | undefined; key?: Key | null | undefin
+src/components/ui/dialog.tsx|TS2322|Type '{ children: Element; className: string; "aria-label": string; }' is not as
+src/components/ui/dialog.tsx|TS2322|Type '{ className: string | undefined; }' is not assignable to type 'IntrinsicAt
+src/components/ui/dialog.tsx|TS2322|Type '{ forceMount?: true | undefined; ref?: Ref<HTMLDivElement> | undefined; ke
+src/components/ui/dialog.tsx|TS2322|Type '{ ref?: Ref<HTMLHeadingElement> | undefined; key?: Key | null | undefined;
+src/components/ui/dialog.tsx|TS2322|Type '{ ref?: Ref<HTMLParagraphElement> | undefined; key?: Key | null | undefine
+src/components/ui/dialog.tsx|TS2339|Property 'asChild' does not exist on type 'DialogContentProps & RefAttributes<HT
+src/components/ui/dialog.tsx|TS2339|Property 'children' does not exist on type 'DialogContentProps & RefAttributes<H
+src/components/ui/dialog.tsx|TS2339|Property 'className' does not exist on type 'DialogContentProps & RefAttributes<
+src/components/ui/dialog.tsx|TS2339|Property 'className' does not exist on type 'DialogDescriptionProps & RefAttribu
+src/components/ui/dialog.tsx|TS2339|Property 'className' does not exist on type 'DialogOverlayProps & RefAttributes<
+src/components/ui/dialog.tsx|TS2339|Property 'className' does not exist on type 'DialogTitleProps & RefAttributes<HT
+src/components/ui/light-combobox.tsx|TS2322|Type '{ children: Element; className: string; style: { top: number; left: number
+src/components/ui/light-select.tsx|TS2322|Type '{ children: Element; className: string; style: { top: number; left: number
+src/components/validation-result-dialog.tsx|TS2322|Type '{ children: Element[]; className: string; }' is not assignable to type 'In
+src/components/validation-result-dialog.tsx|TS2322|Type '{ children: string; className: string; }' is not assignable to type 'Intri
+src/hooks/use-geo-reports.ts|TS7006|Parameter 'q' implicitly has an 'any' type.
+src/hooks/use-geo-reports.ts|TS7006|Parameter 'query' implicitly has an 'any' type.
+src/hooks/use-geo-tasks.ts|TS7006|Parameter 'q' implicitly has an 'any' type.
+src/hooks/use-geo-tasks.ts|TS7006|Parameter 't' implicitly has an 'any' type.
+src/lib/query-client.ts|TS7006|Parameter 'error' implicitly has an 'any' type.
+src/lib/query-client.ts|TS7006|Parameter 'failureCount' implicitly has an 'any' type.

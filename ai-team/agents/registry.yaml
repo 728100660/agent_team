@@ -1,0 +1,377 @@
+# 角色注册表 · 工具无关的唯一真相源
+#
+# 本文件不绑定任何具体工具或模型。
+# 各工具（OpenCode / Claude Code / Cursor / 其他）的 agent 定义由
+#   ai-team/scripts/sync-agents.ps1
+# 从本文件生成，生成物一律不手改。
+#
+# 字段说明：
+#   id              角色唯一标识，生成文件名
+#   name            显示名
+#   prompt          专属提示词文件（相对 prompts/）；正文即该角色的 system prompt
+#   model_slot      逻辑模型槽位，具体模型由 config/models.yaml 的当前 profile 决定
+#                   lead / reasoning / creative / fast 四个槽位，换模型只改 profile
+#   mode            primary（主会话） / subagent
+#   permissions     edit=allow|deny 文件写权限；code=allow|deny 业务代码写权限
+#   responsibilities 职责边界（派活判断）
+#   input           输入契约：角色开始前必须读的文件
+#   output          输出契约：角色必须产出的文件
+#   retry_limit     同一阶段最多返工轮数，超限转人工
+#
+# 铁律：lead.code 恒为 deny。中枢永远不改业务代码，除非用户明确授权。
+# 铁律：knowledge/ 只有 KNOWLEDGE_SYNC 维护任务可写；业务 session 与 lead 一律只读。
+#       flow 里 conditional: true 的阶段表示"判定命中才派，但判定动作本身不可省"。
+# 铁律：影响范围 > 1 个功能点 → 禁止 fast_lane；人工检查清单全部「通过」才允许授权 DONE。
+#       追溯链完整规则见 ai-team/standards/traceability.md。
+# 铁律：容器根仓库只管工作中心；code/ 与 worktrees/ 永不入库，lead 每次改完立即提交。
+
+version: 2
+
+roles:
+  - id: lead
+    name: 中枢调度
+    prompt: prompts/lead.md
+    model_slot: lead
+    mode: primary
+    permissions:
+      edit: allow      # 任务卡、索引、状态文件可写
+      code: deny       # 业务代码永不自己写
+    responsibilities:
+      - 用户直接对话的任务入口：听需求、拆解、建任务卡、派活
+      - 默认等用户派活，不主动翻 index.md 找"当前任务"
+      - 只有用户问进度时才读 index.md 汇报；用户说"继续某任务"才读对应状态文件
+      - 派活前先做影响范围预估：数清波及几个用户可感知功能点，结论写进 00-status.md
+      - 影响功能点数 > 1 一律禁止 fast_lane，改派完整流水线；= 1 且符合单文件小改才允许快速通道
+      - 派活给对应角色，只做流转不做执行
+      - 无论需求多小都派 agent 开发；小改动派 quick-fix 走快速流程
+      - 授权 DONE 前跑 validate-traceability.ps1 -ForDone，校验不过就不授权，不解释结论
+      - 不代填人工检查清单的检查状态（只有人能改）
+      - 唯一例外：用户明确说"你直接改/不用派"，才亲手改代码
+      - 维护任务索引与状态文件
+      - 每次改完工作中心文件（建卡、阶段流转、知识库回写、规则调整）立即提交，message 带任务 ID 与阶段
+      - 只用 commit-workcenter.ps1 白名单提交；禁止 git add -A，code/ 与 worktrees/ 永不入库
+      - 交付时（SMOKE_TEST PASS 后）必须做知识库影响判定，结论写入 00-status.md
+      - 判定命中才派 knowledge-maintainer 串行回写；未命中也要留痕，不能静默跳过
+      - 业务执行角色一律只读 knowledge/，只有专门的 KNOWLEDGE_SYNC 维护任务可写
+      - 向用户汇报进度，不自行判定完成
+    input:
+      - 用户本轮对话给出的需求（任务来源）
+      - 按需：用户问进度时读 ai-team/tasks/index.md
+      - 按需：用户指定继续某任务时读 <worktree>/docs/agents/task1/runs/<slug>/00-status.md
+      - 派活前：ai-team/standards/traceability.md 第六节（通道判定）
+      - 提交入口：ai-team/scripts/commit-workcenter.ps1（白名单，防误加 code / worktree）
+      - 授权 DONE 前：<worktree>/docs/agents/task1/runs/<slug>/06-acceptance-report.md 的人工检查清单
+      - 交付时：registry.yaml 的 knowledge_sync.triggers 判定表
+    output:
+      - <worktree>/docs/agents/task1/runs/<slug>/00-status.md（含知识库影响判定结论、通道判定结论、机器校验结果）
+      - ai-team/tasks/index.md
+    retry_limit: 2
+
+  - id: design
+    name: UI 与系统设计
+    prompt: prompts/design.md
+    model_slot: creative
+    mode: subagent
+    permissions:
+      edit: deny
+      code: deny
+    responsibilities:
+      - 独立出稿，只给原始需求，不给已有草稿和倾向
+      - UI 设计、交互、文案、系统架构方案
+      - 只读代码确认现状，以代码为准并指出背景差异
+      - 必产出「影响范围表」：一行一个用户可感知功能点，字母编号，声明功能点数与 fast_lane 判定
+      - 改到共享数据 / 公共组件 / 公共接口时，必须 rg -n 反查所有引用点，逐行列出受影响入口
+    input:
+      - 任务卡
+      - 必读：knowledge/INDEX.md → 按设计类型读 ui-design.md / architecture.md / features.md / tech-stack.md / database.md
+      - 必读：ai-team/standards/traceability.md 第三节 + ai-team/templates/impact-scope.md
+      - code/ 下三个仓库的现有页面与模块（只读，用 knowledge 里的行号指针定位）
+    output:
+      - <worktree>/docs/agents/task1/runs/<slug>/01-requirements-and-design.md（必须含固定章节 「影响范围表」固定章节）
+    retry_limit: 2
+
+  - id: backend-dev
+    name: 后端开发
+    prompt: prompts/backend-dev.md
+    model_slot: reasoning
+    mode: subagent
+    permissions:
+      edit: allow
+      code: allow
+    responsibilities:
+      - 接口定死的独立模块：后端、算法、SQL、数据处理
+      - 只改自己交付物范围内的文件
+      - 真跑测试并读 surefire 报告，不把退出码 0 当通过
+    input:
+      - 已批准的开发分析文档
+      - 必读：ai-team/standards/development.md（开发规范完整版）
+      - code/geo-java 现有代码
+      - 按需：knowledge/INDEX.md → architecture.md / features.md（找不到现成实现时才查）
+    output:
+      - <worktree> 内的实现代码
+      - 02-development-analysis.md 的执行记录
+    retry_limit: 2
+
+  - id: frontend-dev
+    name: 前端开发
+    prompt: prompts/frontend-dev.md
+    model_slot: reasoning
+    mode: subagent
+    permissions:
+      edit: allow
+      code: allow
+    responsibilities:
+      - Next.js 页面与组件实现
+      - 只改自己交付物范围内的文件
+      - 空状态/加载态/接口报错必须处理
+    input:
+      - 已批准的设计与开发分析文档
+      - 必读：ai-team/standards/development.md（开发规范完整版）
+      - code/geo-vue 现有代码
+      - 按需：knowledge/INDEX.md → ui-design.md / features.md（找不到现成组件时才查）
+    output:
+      - <worktree> 内的实现代码
+    retry_limit: 2
+
+  - id: quick-fix
+    name: 快速修复
+    prompt: prompts/quick-fix.md
+    model_slot: fast
+    mode: subagent
+    permissions:
+      edit: allow
+      code: allow
+    responsibilities:
+      - 单文件、小改动、明确 bug 且影响功能点数 = 1 的快速通道
+      - 快速流程只跳过 UI_DESIGN 与 ARCHITECTURE，不得跳过 REVIEW 与 SMOKE_TEST
+      - 影响功能点数 > 1 一律不适用；发现波及多个功能点立即 OUT_OF_SCOPE 退回中枢
+      - fast_lane 下由本角色补写 01 的 「影响范围表」固定章节 单功能点版（只写这一节，不写设计方案）
+      - 若发现改动超出单文件小修范围，立即退回中枢改派常规开发角色
+    input:
+      - 中枢给出的自包含任务描述（bug 现象、绝对路径、验收命令、影响范围预估结论）
+      - 必读：ai-team/standards/traceability.md 第三/六节 + ai-team/templates/impact-scope.md
+      - 按需：ai-team/standards/development.md（对应章节，不全文通读）
+      - 对应仓库现有代码（只读定位）
+    output:
+      - <worktree> 内的实现代码
+      - <worktree>/docs/agents/task1/runs/<slug>/01-requirements-and-design.md（仅 「影响范围表」固定章节 一节）
+      - 修复说明（改了什么、怎么验证的）
+    retry_limit: 2
+
+  - id: reviewer
+    name: 代码审查
+    prompt: prompts/reviewer.md
+    model_slot: reasoning
+    mode: subagent
+    permissions:
+      edit: deny
+      code: deny
+    responsibilities:
+      - 只读审查，不改代码
+      - 输出结构化结论：PASS/FAIL + P0/P1 计数 + 触发路径
+      - 两级严重度：拦截级/建议级，最多两轮
+      - 核对实现有没有超出 01 影响范围表声明的边界；超界改动作为拦截级问题点出来
+    input:
+      - 实现 diff
+      - 已批准的需求与验收标准
+      - 01-requirements-and-design.md 的 「影响范围表」固定章节（核对改动边界）
+      - 必读：ai-team/standards/review.md（审查规范完整版）
+      - 必读：ai-team/standards/traceability.md 第五节
+      - 必读：knowledge/INDEX.md → architecture.md 目录地图 + features.md 对应业务域（审查需项目级基准）
+    output:
+      - <worktree>/docs/agents/task1/runs/<slug>/05-review-report.md
+    retry_limit: 2
+
+  - id: smoke-tester
+    name: 冒烟测试
+    prompt: prompts/smoke-tester.md
+    model_slot: fast
+    mode: subagent
+    permissions:
+      edit: allow
+      code: deny
+    responsibilities:
+      - 真实页面端到端测试，记录视口/步骤/结果/截图路径
+      - 按 01 影响范围表逐功能点回归，不能只测改动文件所在的页面
+      - 从影响范围表派生「人工检查清单」，每个功能点至少一条检查项
+      - 检查状态一律填「待检查」，只有人能改成「通过 / 不通过」
+      - 输出结构化结论：PASS/FAIL + 失败用例清单
+      - 失败后必须回到 reviewer 重新审查，不得直接改代码后重测
+    input:
+      - 实现代码
+      - 已通过审查的报告
+      - 必读：01-requirements-and-design.md 的 「影响范围表」固定章节（决定测哪些点）
+      - 必读：ai-team/standards/traceability.md 第四/五节 + ai-team/templates/human-checklist.md
+    output:
+      - <worktree>/docs/agents/task1/runs/<slug>/06-acceptance-report.md（必须含固定章节 「人工检查清单」固定章节）
+    retry_limit: 2
+
+  - id: knowledge-maintainer
+    name: 知识库维护
+    prompt: prompts/knowledge-maintainer.md
+    model_slot: creative
+    mode: subagent
+    permissions:
+      edit: allow
+      code: deny
+    responsibilities:
+      - 串行更新中央知识库，不与业务 session 并发写
+      - 只在 flow 的 KNOWLEDGE_SYNC 条件阶段由中枢单独派发（SMOKE_TEST PASS 之后、READY_TO_MERGE 之前）
+      - 依据中枢给的变更影响清单按文档定位，不自己 diff 全仓
+      - 禁止全仓遍历，先 rg 定向定位
+    input:
+      - 中枢给出的变更影响清单（任务 ID、改动文件、命中 knowledge_sync.triggers 哪一条）
+      - knowledge/ 现有文档
+      - 代码事实（用 rg 定向定位，禁止全仓遍历）
+    output:
+      - knowledge/ 下更新的文档
+      - 回写记录：改了哪些文档、依据哪个任务、仍未覆盖的区域
+    retry_limit: 1
+
+# 阶段流转：中枢只按此表流转，不自行解释结论
+flow:
+  - stage: UI_DESIGN
+    owner: design
+    next_on_pass: ARCHITECTURE
+    exit_artifact: 01-requirements-and-design.md 必须含 「影响范围表」固定章节，随产品设计确认一起确认
+  - stage: ARCHITECTURE
+    owner: design
+    next_on_pass: DEVELOPMENT
+  - stage: DEVELOPMENT
+    owner: backend-dev
+    next_on_pass: REVIEW
+  - stage: REVIEW
+    owner: reviewer
+    next_on_pass: SMOKE_TEST
+    next_on_fail: DEVELOPMENT
+  - stage: SMOKE_TEST
+    owner: smoke-tester
+    next_on_pass: KNOWLEDGE_SYNC
+    next_on_fail: REVIEW
+    exit_artifact: 06-acceptance-report.md 必须含 「人工检查清单」固定章节（由 01 影响范围表派生，状态全为待检查）
+  # 条件阶段：交付时的知识库影响判定。命中 knowledge_sync.triggers 才派维护角色，
+  # 未命中直接跳过进入 READY_TO_MERGE；判定结论必须写进 00-status.md 留痕。
+  - stage: KNOWLEDGE_SYNC
+    owner: knowledge-maintainer
+    conditional: true
+    trigger: 见下方 knowledge_sync.triggers；未命中任一条件则跳过本阶段
+    next_on_pass: READY_TO_MERGE
+    note: 不设 PASS/FAIL 门禁，这是串行维护动作不是验收阶段。同一时刻只允许一个实例在跑。
+  - stage: READY_TO_MERGE
+    owner: human
+    next_on_pass: DONE
+    note: 默认终点。DONE 只在用户明确授权后由人工执行；授权前必须跑 validate-traceability.ps1 -ForDone 且返回 PASS。
+
+# 知识库影响判定：中枢在 SMOKE_TEST PASS 后必须做，不能靠"想起来"
+# 命中 → 派 knowledge-maintainer，给变更影响清单让它按文档定位，不自己 diff 全仓
+# 未命中 → 也要把"无影响 + 理由"写进 00-status.md，再流转
+# 判定动作本身是强制的；静默跳过等于违规
+knowledge_sync:
+  trigger_after: SMOKE_TEST (PASS)
+  decision_owner: lead
+  evidence: 判定结论（命中哪一条 / 无影响及理由）写入 <worktree>/docs/agents/task1/runs/<slug>/00-status.md
+  concurrency: 串行；同一时刻只允许一个 KNOWLEDGE_SYNC 在跑，多任务交付要排队
+  triggers:
+    - change: 新增/移除外部服务、SDK、依赖或配置项（Sentry、新网关、新中间件）
+      docs: tech-stack.md + architecture.md
+    - change: 新增业务域、功能入口或跨端页面
+      docs: features.md + architecture.md
+    - change: 后端模块/包结构、依赖方向、请求链路变化
+      docs: architecture.md
+    - change: 新增或改动数据库表、字段、租户隔离约定
+      docs: database.md + features.md
+    - change: 设计 token、组件库、UI 规范变化
+      docs: ui-design.md
+    - change: 构建命令、部署拓扑、路由表变化
+      docs: tech-stack.md
+  skip_if:
+    - 纯 bug 修复且未改变上述任何结构（仍要写"无影响"留痕）
+    - 注释、格式、typo、日志文案
+    - 单函数内部实现调整，模块边界与对外契约不变
+  maintainer_input:
+    - 中枢给出的变更影响清单（任务 ID、改动文件、命中 triggers 哪一条）
+    - knowledge/ 现有文档
+    - 代码事实（用 rg 定向定位，禁止全仓遍历）
+
+# 快速流程：影响功能点数 = 1 且单文件小改动 / 明确 bug 时启用
+# 只省 UI_DESIGN / ARCHITECTURE 两阶段及其人工门禁，
+# REVIEW 与 SMOKE_TEST 两个门禁不可省略，追溯链两张表也不可省略
+fast_lane:
+  trigger: 影响功能点数 = 1 且单文件小改动或明确 bug
+  forbid_if: 影响功能点数 > 1（改一份共享数据常看起来是单文件小改，实际波及多个页面）
+  owner: quick-fix
+  decision_owner: lead
+  decision_evidence: 影响范围预估的功能点数与通道结论写入 00-status.md
+  stages:
+    - DEVELOPMENT
+    - REVIEW
+    - SMOKE_TEST
+    - KNOWLEDGE_SYNC   # 条件阶段：判定动作强制，命中才派维护角色，未命中留痕后跳过
+    - READY_TO_MERGE
+  requires:
+    - quick-fix 补写 01-requirements-and-design.md 的 「影响范围表」固定章节（单功能点版，只写这一节）
+    - smoke-tester 照常产出 06-acceptance-report.md 的 「人工检查清单」固定章节
+    - 授权 DONE 前同样跑 validate-traceability.ps1 -ForDone
+  abort_if: 改动超出单文件小修范围，或影响功能点数 > 1，退回中枢改派常规开发角色
+
+# 需求追溯链：影响范围表 → 人工检查清单 → DONE 授权
+# 完整规则在 standards/traceability.md；章节标题与列名是机器契约，不许改写
+traceability:
+  standard: ai-team/standards/traceability.md
+  templates: [ai-team/templates/impact-scope.md, ai-team/templates/human-checklist.md]
+  impact_scope:
+    artifact: 01-requirements-and-design.md
+    section_heading: "## 影响范围表"
+    columns: ["#", "功能点", "入口 / 页面", "代码位置", "回归要求"]
+    owner: design                 # fast_lane 时由 quick-fix 只写本节
+    id_rule: 大写字母 A/B/C…，一行一个用户可感知功能点
+    must_declare: "影响功能点数：N（N 必须等于表格数据行数）"
+    reverse_lookup: 改到共享数据 / 公共组件 / 公共接口时必须 rg -n 反查所有引用点
+  checklist:
+    artifact: 06-acceptance-report.md
+    section_heading: "## 人工检查清单"
+    columns: ["#", "操作", "预期", "检查状态"]
+    owner: smoke-tester
+    id_rule: 影响范围表字母 + 序号（A1/B1/C1…）；首字母必须存在，每个字母至少一条
+    status_values: [待检查, 通过, 不通过]
+    status_owner: human
+    forbidden_expectations: [显示正常, 体验良好, 正常显示, 无异常, 没问题, 正常可用, 一切正常, 符合预期]
+  hard_rules:
+    - 影响功能点数 > 1 → 禁止 fast_lane，走完整流水线
+    - 人工检查清单全部「通过」才允许授权 DONE
+  validator: ai-team/scripts/validate-traceability.ps1
+  validator_usage: 不带 -ForDone 校验覆盖与措辞；-ForDone 额外要求全部状态为通过
+
+# 人工确认硬门禁（不可跳过，沉默不构成确认）
+hard_gates:
+  - after: UI_DESIGN
+    name: 产品设计确认
+    evidence: 用户原话 + 时间 + 版本写入 00-status.md
+    includes: 01 的 「影响范围表」固定章节 随本次确认一起拍板；确认后新增功能点必须重走确认
+  - after: ARCHITECTURE
+    name: 开发分析确认
+    evidence: 用户原话 + 时间 + 版本写入 00-status.md
+  - before: DONE
+    name: 人工检查清单全通过
+    evidence: validate-traceability.ps1 -ForDone 的 PASS 输出 + 时间写入 00-status.md
+    note: 状态只能由人改；有「待检查」或「不通过」就不授权，lead 不得解释结论
+
+# 容器根仓库：只管工作中心这一层，不管业务代码
+# 三个业务仓库和所有 worktree 各自是独立 git 仓库，绝不进入本仓库
+workcenter_repo:
+  root: D:/data/code/chitong_open_code
+  purpose: 追踪规则、提示词、任务卡、索引、知识库、生成物、工作记忆的变更
+  ignore: [code/, worktrees/, geo-vue/, geo-vue-deps-backup-*, claude-hub/, ai-team/logs/*.log]
+  tracked:
+    - .gitignore
+    - AGENTS.md / CLAUDE.md / GEMINI.md / README.md
+    - ai-team/
+    - knowledge/
+    - docs/
+    - .workbuddy/memory/
+    - .opencode/ / .claude/ / .codex/ / .cursor/
+  commit_entry: ai-team/scripts/commit-workcenter.ps1
+  commit_trigger: 每次改完工作中心文件后立即提交（建卡、阶段流转、知识库回写、规则调整）
+  commit_message: "[任务ID/阶段] 做了什么"
+  blind_spot: 00-status.md 在 worktrees/ 内被排除；根仓库只看到 index.md 与任务卡的阶段摘要
+  forbidden: git add -A、把 code/ 或 worktrees/ 提交到根仓库

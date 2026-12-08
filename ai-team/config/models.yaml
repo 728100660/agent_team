@@ -1,0 +1,64 @@
+# 模型槽位配置 · 换模型只改这一个文件
+#
+# 角色不绑定具体模型，只绑定四个逻辑槽位：
+#   lead      中枢调度，要沟通好、指令遵循稳
+#   reasoning 开发/审查，要严谨、代码能力强
+#   creative  设计/知识库，要发散、表达好
+#   fast      快速修复/冒烟，要快、便宜
+#
+# 切换步骤：把 active_profile 改成下面的某个 profile 名，
+# 然后跑 ai-team/scripts/sync-agents.ps1 生成各工具配置。
+#
+# 新增模型：复制一个 profile，改槽位值即可。格式是 <provider>/<model-id>，
+# provider 必须在所用工具的 providers 配置里存在。
+
+version: 1
+
+active_profile: current
+
+profiles:
+  # 当前在用：Sidrune + micuapi 双网关
+  current:
+    lead: openai/gpt-6.2-astra
+    reasoning: openai/gpt-6.2-astra
+    creative: google/gemini-4-neon
+    fast: openai/gpt-6.2-astra
+    # reviewer 用更严谨的第二模型做交叉验证
+    overrides:
+      reviewer: openai/gpt-6.2-sol
+
+  # 充值后可用的 Claude 中枢方案
+  claude-lead:
+    lead: claude/claude-sonnet-5-5
+    reasoning: openai/gpt-6.2-astra
+    creative: google/gemini-4-neon
+    fast: openai/gpt-6.2-astra
+    overrides:
+      reviewer: openai/gpt-6.2-sol
+
+  # 全 Claude 方案（适合只有 Anthropic 通道的机器）
+  claude-only:
+    lead: claude/claude-sonnet-5-5
+    reasoning: claude/claude-sonnet-5-5
+    creative: claude/claude-sonnet-5-5
+    fast: claude/claude-haiku-4-5
+    overrides:
+      reviewer: claude/claude-opus-5-5
+
+  # 全 GPT 方案（适合只有 OpenAI 兼容通道的机器）
+  openai-only:
+    lead: openai/gpt-6.2-astra
+    reasoning: openai/gpt-6.2-astra
+    creative: openai/gpt-6.2-astra
+    fast: openai/gpt-6.2-astra
+    overrides:
+      reviewer: openai/gpt-6.2-sol
+
+  # 模板：新电脑接自己的模型时复制这个
+  # custom:
+  #   lead: <provider>/<model-id>
+  #   reasoning: <provider>/<model-id>
+  #   creative: <provider>/<model-id>
+  #   fast: <provider>/<model-id>
+  #   overrides:
+  #     reviewer: <provider>/<model-id>

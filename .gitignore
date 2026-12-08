@@ -1,0 +1,28 @@
+# 容器根仓库只管「工作中心」这一层。
+# 三个业务仓库和所有 worktree 各自是独立 git 仓库，绝不进入本仓库。
+
+# ── 业务仓库与工作树 ──
+/code/
+/worktrees/
+
+# ── 历史残留与依赖备份 ──
+/geo-vue/
+/geo-vue-deps-backup-*/
+/claude-hub/
+
+# ── 运行日志（噪音，不是配置）──
+ai-team/logs/*.log
+
+# ── 工作区数据：只跟踪工作记忆，其余本地数据不入库 ──
+.workbuddy/*
+!.workbuddy/memory/
+
+# ── 编辑器 / 系统临时文件 ──
+*.tmp
+*.swp
+.DS_Store
+
+# 明确保留（不要排除）：
+#   ai-team/config/baseline/  门禁基线，有价值
+#   .workbuddy/memory/        工作记忆，纯 md
+#   根规则与各工具生成物      用于发现「真相源改了但没重新生成」和手改生成物
