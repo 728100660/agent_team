@@ -99,8 +99,10 @@ pwsh -File .\ai-team\scripts\validate-traceability.ps1 -RunDir <worktree>\docs\a
 pwsh -File .\ai-team\scripts\validate-traceability.ps1 -RunDir <worktree>\docs\agents\task1\runs\<slug> -ForDone
 ```
 
-`01` 影响范围表与 `06` 人工检查清单的固定章节规则见 `ai-team\standards\traceability.md`，
-骨架在 `ai-team\templates\`。检查状态只有人能改，`-ForDone` 会拦住任何「待检查 / 不通过」。
+`01` 影响范围表与 `06` 的三个固定章节（`## 自动化用例` / `## 验收前准备` / `## 人工检查清单`）
+规则见 `ai-team\standards\traceability.md`，骨架在 `ai-team\templates\`。
+清单每条须标 `[实操]` 或 `[核证据]`；前者要有验收前准备，后者要有证据路径与同编号自动化用例。
+检查状态只有人能改，`-ForDone` 会拦住任何「待检查 / 不通过」。
 
 子 agent 派活（并发数恒为 1，无例外；预算规则见 `registry.yaml` 的 `dispatch_budget`）。
 `lead` 自主按 `flow` 推进阶段，只在硬门禁处取用户原话确认，不要每阶段都回头问——本末倒置。

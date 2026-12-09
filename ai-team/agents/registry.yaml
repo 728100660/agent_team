@@ -224,7 +224,9 @@ roles:
     responsibilities:
       - 真实页面端到端测试，记录视口/步骤/结果/截图路径
       - 按 01 影响范围表逐功能点回归，不能只测改动文件所在的页面
-      - 从影响范围表派生「人工检查清单」，每个功能点至少一条检查项
+      - 需要造环境的异常场景（超时 / 回调重放 / 请求延迟 / 混合状态）自己跑，写进 「自动化用例」段并留证据路径
+      - 从影响范围表派生「人工检查清单」，每个功能点至少一条；每条标 [实操] 或 [核证据]
+      - [实操] 项附「验收前准备」；[核证据] 项附证据路径并与自动化用例同编号
       - 检查状态一律填「待检查」，只有人能改成「通过 / 不通过」
       - 输出结构化结论：PASS/FAIL + 失败用例清单
       - 失败后必须回到 reviewer 重新审查，不得直接改代码后重测
@@ -234,7 +236,7 @@ roles:
       - 必读：01-requirements-and-design.md 的 「影响范围表」固定章节（决定测哪些点）
       - 必读：ai-team/standards/traceability.md 第四/五节 + ai-team/templates/human-checklist.md
     output:
-      - <worktree>/docs/agents/task1/runs/<slug>/06-acceptance-report.md（必须含固定章节 「人工检查清单」固定章节）
+      - <worktree>/docs/agents/task1/runs/<slug>/06-acceptance-report.md（必须含固定章节 「自动化用例」/「验收前准备」/「人工检查清单」）
     retry_limit: 2
 
   - id: knowledge-maintainer
@@ -279,7 +281,7 @@ flow:
     owner: smoke-tester
     next_on_pass: KNOWLEDGE_SYNC
     next_on_fail: REVIEW
-    exit_artifact: 06-acceptance-report.md 必须含 「人工检查清单」固定章节（由 01 影响范围表派生，状态全为待检查）
+    exit_artifact: 06-acceptance-report.md 必须含 「自动化用例」/「验收前准备」/「人工检查清单」三章节（清单由 01 派生，状态全为待检查）
   # 条件阶段：交付时的知识库影响判定。命中 knowledge_sync.triggers 才派维护角色，
   # 未命中直接跳过进入 READY_TO_MERGE；判定结论必须写进 00-status.md 留痕。
   - stage: KNOWLEDGE_SYNC
@@ -341,7 +343,7 @@ fast_lane:
     - READY_TO_MERGE
   requires:
     - quick-fix 补写 01-requirements-and-design.md 的 「影响范围表」固定章节（单功能点版，只写这一节）
-    - smoke-tester 照常产出 06-acceptance-report.md 的 「人工检查清单」固定章节
+    - smoke-tester 照常产出 06-acceptance-report.md 的 「自动化用例」/「验收前准备」/「人工检查清单」三章节
     - 授权 DONE 前同样跑 validate-traceability.ps1 -ForDone
   abort_if: 改动超出单文件小修范围，或影响功能点数 > 1，退回中枢改派常规开发角色
 
@@ -360,13 +362,29 @@ traceability:
     reverse_lookup: 改到共享数据 / 公共组件 / 公共接口时必须 rg -n 反查所有引用点
   checklist:
     artifact: 06-acceptance-report.md
+    definition: 人做判断的清单，不要求人亲手复现
     section_heading: "## 人工检查清单"
     columns: ["#", "操作", "预期", "检查状态"]
+    entry_types:
+      - "[实操] 人点几下能完成；前置写进验收前准备；禁止 模拟/构造/投递/重放/注入/抓包/限速/造数/mock"
+      - "[核证据] 人只核对证据；预期必须带 .png/.log/.json/.md 路径；自动化区必须有同编号用例"
     owner: smoke-tester
     id_rule: 影响范围表字母 + 序号（A1/B1/C1…）；首字母必须存在，每个字母至少一条
     status_values: [待检查, 通过, 不通过]
     status_owner: human
     forbidden_expectations: [显示正常, 体验良好, 正常显示, 无异常, 没问题, 正常可用, 一切正常, 符合预期]
+  automation_cases:
+    artifact: 06-acceptance-report.md
+    section_heading: "## 自动化用例"
+    columns: ["#", "场景", "证据路径"]
+    owner: smoke-tester
+    rule: 需造环境的异常场景必须在此，编号与影响范围表字母一致，证据路径带扩展名
+  preparation:
+    artifact: 06-acceptance-report.md
+    section_heading: "## 验收前准备"
+    columns: ["项", "内容"]
+    owner: smoke-tester
+    rule: "列出 [实操] 项所需账号、预置任务 ID 与状态、环境地址"
   hard_rules:
     - 影响功能点数 > 1 → 禁止 fast_lane，走完整流水线
     - 人工检查清单全部「通过」才允许授权 DONE

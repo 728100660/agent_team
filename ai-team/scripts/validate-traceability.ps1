@@ -12,16 +12,21 @@
       01-requirements-and-design.md 里的固定章节   ## 影响范围表
         列：# | 功能点 | 入口 / 页面 | 代码位置 | 回归要求
         表后必须写：影响功能点数：N
-      06-acceptance-report.md       里的固定章节   ## 人工检查清单
-        列：# | 操作 | 预期 | 检查状态
+      06-acceptance-report.md       里的固定章节：
+        ## 自动化用例      列：# | 场景 | 证据路径
+        ## 验收前准备      列：项 | 内容
+        ## 人工检查清单    列：# | 操作 | 预期 | 检查状态
+        操作列必须以 [实操] 或 [核证据] 开头
 
     校验项：
-      1. 两个固定章节都存在
+      1. 4 个固定章节都存在
       2. 影响范围表编号唯一、列齐全、声明点数 = 实际行数
       3. 清单每个编号首字母能在影响范围表找到（无孤儿检查项）
       4. 影响范围表每个字母在清单至少有一条检查项（无漏测）
-      5. 预期不含模糊词，检查状态取值合法
-      6. -ForDone：所有检查状态必须为「通过」
+      5. 预期不含模糊词，检查状态取值合法，操作列类型标记合法
+      6. [实操] 不含人做不到的动作词，且有验收前准备
+      7. [核证据] 预期有证据路径，且自动化区有同编号用例
+      8. -ForDone：所有检查状态必须为「通过」
 
     完整规则见 ai-team/standards/traceability.md。
 
@@ -125,6 +130,10 @@ function Get-CheckStatus {
 }
 
 $vague = @('显示正常', '体验良好', '正常显示', '无异常', '没问题', '正常可用', '一切正常', '符合预期')
+# 这些动作需要工具造环境，人做不到；出现在 [实操] 里就拦下
+$manualVerbs = @('模拟', '构造', '投递', '重放', '注入', '抓包', '限速', '造数', 'mock')
+# 证据路径必须带扩展名，否则「见截图」这种空话也能过关
+$evidencePattern = '\.(png|jpe?g|log|txt|json|md)\b'
 
 Write-Host ' '
 Write-Host '=== 追溯链校验 ===' -ForegroundColor Cyan
@@ -146,15 +155,20 @@ if (-not $exists01 -or -not $exists06) {
 $lines01 = @(Get-Content -LiteralPath $file01 -Encoding UTF8)
 $lines06 = @(Get-Content -LiteralPath $file06 -Encoding UTF8)
 $sec01 = @(Get-SectionLines -Lines $lines01 -Heading '## 影响范围表')
+$secAuto = @(Get-SectionLines -Lines $lines06 -Heading '## 自动化用例')
+$secPrep = @(Get-SectionLines -Lines $lines06 -Heading '## 验收前准备')
 $sec06 = @(Get-SectionLines -Lines $lines06 -Heading '## 人工检查清单')
 
 Write-Check '01 含固定章节 ## 影响范围表' ($sec01.Count -gt 0) $(if ($sec01.Count -eq 0) { '标题不许改写' } else { '' })
+Write-Check '06 含固定章节 ## 自动化用例' ($secAuto.Count -gt 0) $(if ($secAuto.Count -eq 0) { '标题不许改写' } else { '' })
+Write-Check '06 含固定章节 ## 验收前准备' ($secPrep.Count -gt 0) $(if ($secPrep.Count -eq 0) { '标题不许改写' } else { '' })
 Write-Check '06 含固定章节 ## 人工检查清单' ($sec06.Count -gt 0) $(if ($sec06.Count -eq 0) { '标题不许改写' } else { '' })
-if ($sec01.Count -eq 0 -or $sec06.Count -eq 0) {
+if ($sec01.Count -eq 0 -or $secAuto.Count -eq 0 -or $secPrep.Count -eq 0 -or $sec06.Count -eq 0) {
     Write-Host ' '
     Write-Host '结论：FAIL（固定章节缺失）' -ForegroundColor Red
     exit 1
 }
+$autoText = $secAuto -join "`n"
 
 # ---------- 影响范围表 ----------
 $scopeRows = @(Get-TableRows -Lines $sec01)
@@ -165,7 +179,7 @@ $scopeBad = New-Object System.Collections.ArrayList
 foreach ($row in $scopeRows) {
     $c = $row.Cells
     $id = $c[0]
-    if ($id -notmatch '^[A-Z]$') {
+    if ($id -cnotmatch '^[A-Z]$') {
         [void]$scopeBad.Add(('编号「' + $id + '」不是单个大写字母'))
         continue
     }
@@ -197,15 +211,17 @@ $checkBad = New-Object System.Collections.ArrayList
 $statuses = New-Object System.Collections.ArrayList
 $seenIds = New-Object System.Collections.ArrayList
 $notApproved = New-Object System.Collections.ArrayList
+$manualIds = New-Object System.Collections.ArrayList
+$evidenceIds = New-Object System.Collections.ArrayList
 
 foreach ($row in $checkRows) {
     $c = $row.Cells
     $id = $c[0]
-    if ($id -notmatch '^([A-Z])(\d+)$') {
+    if ($id -cnotmatch '^([A-Z])(\d+)$') {
         [void]$checkBad.Add(('编号「' + $id + '」不符合 字母+序号（如 A1）'))
         continue
     }
-    $letter = $Matches[1]
+    $letter = $id.Substring(0, 1)
     if ($seenIds -contains $id) { [void]$checkBad.Add(('检查项「' + $id + '」重复')) }
     else { [void]$seenIds.Add($id) }
     if ($checkLetters -notcontains $letter) { [void]$checkLetters.Add($letter) }
@@ -213,7 +229,26 @@ foreach ($row in $checkRows) {
         [void]$checkBad.Add(($id + ' 列数不足 4（# / 操作 / 预期 / 检查状态）'))
         continue
     }
-    if (-not $c[1]) { [void]$checkBad.Add(($id + ' 操作为空')) }
+    if (-not $c[1]) {
+        [void]$checkBad.Add(($id + ' 操作为空'))
+    }
+    else {
+        $op = $c[1]
+        $kind = $null
+        if ($op -match '^\s*\[实操\]') { $kind = '实操' }
+        elseif ($op -match '^\s*\[核证据\]') { $kind = '核证据' }
+        else { [void]$checkBad.Add(($id + ' 操作列缺少 [实操] 或 [核证据] 标记')) }
+        if ($kind -eq '实操') { [void]$manualIds.Add($id) }
+        if ($kind -eq '核证据') { [void]$evidenceIds.Add($id) }
+        foreach ($v in $manualVerbs) {
+            if ($op -imatch [regex]::Escape($v)) {
+                if ($kind -ne '核证据') {
+                    [void]$checkBad.Add(($id + ' 操作含「' + $v + '」，人做不到；造环境场景应标 [核证据]'))
+                }
+                break
+            }
+        }
+    }
     if (-not $c[2]) { [void]$checkBad.Add(($id + ' 预期为空')) }
     foreach ($w in $vague) {
         if ($c[2] -match [regex]::Escape($w)) {
@@ -221,12 +256,23 @@ foreach ($row in $checkRows) {
             break
         }
     }
+    if (($evidenceIds -contains $id) -and ($c[2] -notmatch $evidencePattern)) {
+        [void]$checkBad.Add(($id + ' 是 [核证据] 但预期没有具体证据路径（.png / .log / .json / .md）'))
+    }
+    # 必须大小写敏感：-match 默认不敏感，会把证据路径里的 b1.log 当成用例 B1
+    if (($evidenceIds -contains $id) -and ($autoText -cnotmatch ('(?<![A-Z0-9])' + [regex]::Escape($id) + '(?![0-9])'))) {
+        [void]$checkBad.Add(($id + ' 是 [核证据] 但 ## 自动化用例 段找不到同编号用例'))
+    }
     $st = Get-CheckStatus -Raw $c[3]
     if (-not $st) { [void]$checkBad.Add(($id + ' 检查状态「' + $c[3] + '」非法（只允许 待检查 / 通过 / 不通过）')) }
     else { [void]$statuses.Add($st) }
     if ($st -ne '通过') { [void]$notApproved.Add(($id + '=' + $(if ($st) { $st } else { '非法' }))) }
 }
-Write-Check '检查清单编号 / 措辞 / 状态合法' ($checkBad.Count -eq 0) $(if ($checkBad.Count) { ($checkBad -join '；') } else { ($checkRows.Count.ToString() + ' 项') })
+Write-Check '检查清单编号 / 类型 / 措辞 / 状态合法' ($checkBad.Count -eq 0) $(if ($checkBad.Count) { ($checkBad -join '；') } else { ($checkRows.Count.ToString() + ' 项') })
+
+$prepOk = (($secPrep -join "`n") -match '\S')
+Write-Check '[实操] 项有验收前准备' (($manualIds.Count -eq 0) -or $prepOk) $(if ($manualIds.Count -eq 0) { '本次无实操项' } else { ('实操 ' + $manualIds.Count + ' 项') })
+Write-Check '[实操] / [核证据] 标记齐全' (($manualIds.Count + $evidenceIds.Count) -eq $checkRows.Count) ('实操 ' + $manualIds.Count + ' / 核证据 ' + $evidenceIds.Count)
 
 # ---------- 覆盖关系 ----------
 $orphan = @()
