@@ -103,8 +103,10 @@ pwsh -File .\ai-team\scripts\validate-traceability.ps1 -RunDir <worktree>\docs\a
 骨架在 `ai-team\templates\`。检查状态只有人能改，`-ForDone` 会拦住任何「待检查 / 不通过」。
 
 子 agent 派活（并发数恒为 1，无例外；预算规则见 `registry.yaml` 的 `dispatch_budget`）。
-`lead` 自主按 `flow` 推进阶段，只在 `UI_DESIGN` / `ARCHITECTURE` / `DONE` 硬门禁处取用户原话确认，
-不要每阶段都回头问——本末倒置。换工具时先按 `ai-team\standards\tool-adapters.md` 第四节实测子 agent
+`lead` 自主按 `flow` 推进阶段，只在硬门禁处取用户原话确认，不要每阶段都回头问——本末倒置。
+硬门禁有三道：`UI_DESIGN` 确认、`ARCHITECTURE` 确认、`DONE` 授权；**方案含数据库修改时额外增加一道**：
+`ARCHITECTURE` 后单独汇报变更清单并取明确同意，lead 自己认可不算，且这类方案禁止走 fast_lane。
+换工具时先按 `ai-team\standards\tool-adapters.md` 第四节实测子 agent
 是否继承父上下文，再决定派活等级；Codex 的实测结论不能套用到别的工具。
 
 工作中心提交（lead 每次改完就调，**禁止 `git add -A`**）：

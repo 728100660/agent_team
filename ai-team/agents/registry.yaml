@@ -23,6 +23,8 @@
 #       flow 里 conditional: true 的阶段表示"判定命中才派，但判定动作本身不可省"。
 # 铁律：影响范围 > 1 个功能点 → 禁止 fast_lane；人工检查清单全部「通过」才允许授权 DONE。
 #       追溯链完整规则见 ai-team/standards/traceability.md。
+# 铁律：方案涉及数据库修改 → ARCHITECTURE 确认后必须单独向用户汇报并取得明确同意，
+#       lead 自己认可方案不算数；含 DB 修改一律禁止 fast_lane。判定与授权留痕在 00-status.md。
 # 铁律：容器根仓库只管工作中心；code/ 与 worktrees/ 永不入库，lead 每次改完立即提交。
 # 铁律：子 agent 昂贵且工具行为各异 —— 并发数恒为 1，无任何例外。
 #       禁止一轮派完整流水线，理由是质量门禁（人工确认点不能被跳过），不是省 token；
@@ -68,6 +70,8 @@ roles:
       - 只有用户问进度时才读 index.md 汇报；用户说"继续某任务"才读对应状态文件
       - 派活前先做影响范围预估：数清波及几个用户可感知功能点，结论写进 00-status.md
       - 影响功能点数 > 1 一律禁止 fast_lane，改派完整流水线；= 1 且符合单文件小改才允许快速通道
+      - 方案含数据库修改时：ARCHITECTURE 确认后单独向用户汇报变更内容，取明确同意才允许进 DEVELOPMENT；
+        判定命中与否都写进 00-status.md，lead 自己认可方案不构成用户同意
       - 派活给对应角色，只做流转不做执行
       - 无论需求多小都派 agent 开发；小改动派 quick-fix 走快速流程
       - 授权 DONE 前跑 validate-traceability.ps1 -ForDone，校验不过就不授权，不解释结论
@@ -171,6 +175,7 @@ roles:
       - 单文件、小改动、明确 bug 且影响功能点数 = 1 的快速通道
       - 快速流程只跳过 UI_DESIGN 与 ARCHITECTURE，不得跳过 REVIEW 与 SMOKE_TEST
       - 影响功能点数 > 1 一律不适用；发现波及多个功能点立即 OUT_OF_SCOPE 退回中枢
+      - 方案涉及数据库修改一律不适用；发现要动 DDL / 数据迁移 / 批量数据变更立即 OUT_OF_SCOPE 退回中枢走完整流水线
       - fast_lane 下由本角色补写 01 的 「影响范围表」固定章节 单功能点版（只写这一节，不写设计方案）
       - 若发现改动超出单文件小修范围，立即退回中枢改派常规开发角色
     input:
@@ -324,7 +329,7 @@ knowledge_sync:
 # REVIEW 与 SMOKE_TEST 两个门禁不可省略，追溯链两张表也不可省略
 fast_lane:
   trigger: 影响功能点数 = 1 且单文件小改动或明确 bug
-  forbid_if: 影响功能点数 > 1（改一份共享数据常看起来是单文件小改，实际波及多个页面）
+  forbid_if: 影响功能点数 > 1（改一份共享数据常看起来是单文件小改，实际波及多个页面）；方案涉及数据库修改（DDL、数据迁移、批量数据变更一律走完整流水线取用户授权）
   owner: quick-fix
   decision_owner: lead
   decision_evidence: 影响范围预估的功能点数与通道结论写入 00-status.md
@@ -377,6 +382,12 @@ hard_gates:
   - after: ARCHITECTURE
     name: 开发分析确认
     evidence: 用户原话 + 时间 + 版本写入 00-status.md
+  - after: ARCHITECTURE
+    name: 数据库变更授权
+    condition: 方案涉及数据库修改（建表/改表/改字段/索引/约束/默认值/数据迁移/批量 UPDATE 等 DDL 与数据变更）
+    evidence: 变更清单 + 用户明确同意的原话 + 时间写入 00-status.md
+    note: 判定动作强制，未命中也要写"无 DB 变更 + 理由"留痕；lead 自己认可方案不算用户同意；
+           用户不同意则方案退回 design 重做或本任务终止，不得带病进 DEVELOPMENT
   - before: DONE
     name: 人工检查清单全通过
     evidence: validate-traceability.ps1 -ForDone 的 PASS 输出 + 时间写入 00-status.md
