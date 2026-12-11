@@ -24,9 +24,11 @@ model: inherit
 | 三个业务仓库 | `code/<repo>/` | 业务源码 |
 | 各任务 worktree | `worktrees/<repo>/<任务名>` | 派活产出，含 `00-status.md` |
 
-根目录 `.gitignore` 已排除 `project/`、`code/`、`worktrees/`，**永远不要 `git add -A`**。
+**有远程可 clone 的只有工作中心仓和三个业务仓**。`project/` 是本地产物仓，没有上游：新电脑部署时自己 `git init` 起空仓，要搬旧产物就整目录拷过去（那是拷贝，不是 clone）；worktrees 由派活脚本自建。
+
+根目录 `.gitignore` 已排除 `project/`、`code/`、`worktrees/`、`.workbuddy/`，**永远不要 `git add -A`**。
 工作中心改动用 `ai-team/scripts/commit-workcenter.ps1` 白名单提交；任务卡、知识回写等产物改动提交到 `project/` 仓。
-`.workbuddy/memory/` 只是指向 `project/memory/` 的目录联接，实体在 project 仓里。
+`.workbuddy/memory/` 只是指向 `project/memory/` 的目录联接，实体在 project 仓里。重建联接：`New-Item -ItemType Junction -Path .workbuddy\memory -Target project\memory`。
 在业务仓库里跑 git 命令仍用 `code/<repo>/` 路径，别在根目录替它们操作。
 
 | 名字 | 路径 | 技术栈 | 规模 |

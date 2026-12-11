@@ -428,6 +428,7 @@ workcenter_repo:
   forbidden: git add -A、把 project/ / code/ / worktrees/ 提交到根仓库
 project_repo:
   root: D:/data/code/chitong_open_code/project
+  remote: 无（本地产物仓，新电脑自己 git init；要搬旧产物就整目录拷，不 clone）
   purpose: 追踪项目实例产物——知识库、任务卡与索引、docs、工作记忆、业务素材
   tracked:
     - knowledge/

@@ -161,7 +161,7 @@ fast       快速修复/冒烟，要快、便宜
 
 ### 前置依赖
 
-1. **Git**（three 个业务仓库要能 clone）
+1. **Git**（工作中心仓与三个业务仓库要能 clone）
 2. **PowerShell 7**（生成脚本要 5.1+，推荐 7）：
    - Windows：`winget install Microsoft.PowerShell`
    - macOS：`brew install powershell/tap/powershell`
@@ -181,13 +181,24 @@ D:\data\code\chitong_open_code\        ← 工作中心仓（机制）
 └── worktrees\
 ```
 
-把整个目录拷到新电脑，或分别 clone。根目录是工作中心仓，`.gitignore` 已排除 `project/`、`code/`、`worktrees/`。
+**只需要 clone 工作中心仓**（唯一有远程的机制仓）。`project/` 是本地产物仓，不 clone——在新电脑上自己 init 起一个空仓，知识库、任务卡、docs、工作记忆从零积累；要连旧产物一起搬就直接拷目录，那是拷贝不是 clone。
+
+```powershell
+git clone <工作中心仓远程地址> D:\data\code\chitong_open_code
+cd D:\data\code\chitong_open_code
+mkdir project
+cd project
+git init
+cd ..
+New-Item -ItemType Junction -Path .workbuddy\memory -Target project\memory
+```
+
+`code/` 下三个业务仓库各自从它们的远程 clone 到对应目录，`worktrees/` 由派活脚本自建。
+根目录 `.gitignore` 已排除 `project/`、`code/`、`worktrees/`、`.workbuddy/`。
 根目录 `git status` 只看机制变更；`cd project && git status` 看知识库、任务卡、docs、工作记忆的变更。
 
-若拷贝时丢了 `.git`：
-- 根目录 `git init` 后用 `commit-workcenter.ps1` 做基线提交
-- `project/` 下 `git init` + `git add -A` 做基线提交
-- 重建目录联接（PowerShell）：`New-Item -ItemType Junction -Path .workbuddy\memory -Target project\memory`
+若整个目录直接拷过来且根目录丢了 `.git`：根目录 `git init` 后用 `commit-workcenter.ps1` 做基线提交，
+`project/` 里已有的 `.git` 保留即可，最后重建目录联接。
 
 ### 步骤 2：确认真相源完整
 
