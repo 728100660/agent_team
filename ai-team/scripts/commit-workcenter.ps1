@@ -74,6 +74,10 @@ try {
         & git add -- $existing
         if ($LASTEXITCODE -ne 0) { throw 'git add 失败' }
     }
+    # 白名单收窄后，旧产物可能仍留在索引里但已不在 $allow（Test-Path 为 false）。
+    # 用 add -u 把这些「已追踪但已删除」的条目一并撤出索引；denyPrefix 会拦下任何意外路径。
+    & git add -u -- .
+    if ($LASTEXITCODE -ne 0) { throw 'git add -u 失败' }
 
     $changed = @(& git status --porcelain)
     if ($changed.Count -eq 0) {
