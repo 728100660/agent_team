@@ -1,29 +1,32 @@
 # 飞哨 GEO · AI 团队工作区
 
 ```
-D:\data\code\chitong_open_code\
+D:\data\code\chitong_open_code\        ← 工作中心仓：只放机制
+├── ai-team\              团队配置真相源
+│   ├── agents\           角色注册表 + 提示词
+│   │   ├── registry.yaml   角色注册表（单一真相源）
+│   │   └── prompts\        每个角色的完整提示词
+│   ├── config\           模型分工与调度规则
+│   ├── scripts\          PowerShell 工具
+│   ├── standards\        工程规范
+│   ├── templates\        追溯链两张表骨架
+│   └── logs\             Worker 运行日志（不入库）
+│
+├── project\              项目产物仓：独立 git，只放实例
+│   ├── knowledge\        中央知识库（只读基线 + 串行维护）
+│   ├── tasks\            任务卡 + index.md 全局索引
+│   ├── docs\             项目文档
+│   ├── memory\           工作记忆（.workbuddy\memory 联接到这里）
+│   └── *.md              业务素材
+│
 ├── code\                 三个业务仓库（git，dev 分支）
 │   ├── geo-java\         后端（Spring Boot + Maven）
 │   ├── geo-vue\          前端（Next.js + TypeScript）
 │   └── geo-miniapp\      小程序（Taro）
 │
 ├── worktrees\            Agent 独立工作区（Git Worktree）
-│   ├── geo-java\
-│   ├── geo-vue\
-│   └── geo-miniapp\
 │
-├── knowledge\            中央知识库（只读基线 + 串行维护）
-│
-├── ai-team\              团队配置
-│   ├── agents\           角色注册表 + 派活任务模板
-│   │   ├── registry.yaml   角色注册表（单一真相源）
-│   │   └── *.md            任务模板
-│   ├── config\           模型分工与调度规则
-│   ├── scripts\          PowerShell 工具
-│   ├── logs\             Worker 运行日志
-│   └── tasks\            任务卡 + index.md 全局索引
-│
-└── CLAUDE.md             工作区规则
+└── CLAUDE.md             工作区规则（生成物）
 ```
 
 ## 为什么 worktree 放在仓库外面
@@ -117,8 +120,18 @@ pwsh -File .\ai-team\scripts\validate-traceability.ps1 -RunDir <worktree>\docs\a
 pwsh -File .\ai-team\scripts\commit-workcenter.ps1 -TaskId <id> -Stage <阶段> -Message "做了什么"
 ```
 
-脚本只 add 白名单路径，发现暂存区含 `code/` 或 `worktrees/` 会直接报错；
+脚本只 add 白名单路径，发现暂存区含 `project/` / `code/` / `worktrees/` 会直接报错；
 `git log` 里每条提交带任务 ID 与阶段。
+
+**项目产物提交到 `project/` 自己的仓**（任务卡、知识库回写、docs 变更）：
+
+```powershell
+cd project
+git add knowledge tasks docs memory
+git commit -m "[任务ID/阶段] 做了什么"
+```
+
+两个仓变更历史互不污染：机制改动工作中心仓，实例改动 project 仓。
 
 ## 三个网关
 

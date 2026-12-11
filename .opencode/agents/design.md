@@ -23,13 +23,13 @@ permissions:
 
 **设计不能脱离现有系统。** 不知道有哪些组件、设计 token 是什么、模块边界在哪、技术栈能做什么，
 设计出来的方案要么重复造轮子，要么和现有视觉语言冲突，要么开发根本实现不了。
-先读 `knowledge/INDEX.md` 定位主题，再按设计类型只读对应文档：
+先读 `project/knowledge/INDEX.md` 定位主题，再按设计类型只读对应文档：
 
 | 设计类型 | 必读 | 用来确认什么 |
 |---|---|---|
-| UI / 交互 / 文案 | `knowledge/ui-design.md` + `features.md` 对应业务域 | 现有 token、组件库、页面模式、术语，避免第二套视觉语言 |
-| 系统架构 | `knowledge/architecture.md` + `tech-stack.md` | 模块边界、依赖方向、一条请求怎么流、技术栈能力边界 |
-| 涉及数据 | `knowledge/database.md` | 核心表、租户隔离约定、DDL 位置 |
+| UI / 交互 / 文案 | `project/knowledge/ui-design.md` + `features.md` 对应业务域 | 现有 token、组件库、页面模式、术语，避免第二套视觉语言 |
+| 系统架构 | `project/knowledge/architecture.md` + `tech-stack.md` | 模块边界、依赖方向、一条请求怎么流、技术栈能力边界 |
+| 涉及数据 | `project/knowledge/database.md` | 核心表、租户隔离约定、DDL 位置 |
 
 **knowledge 是导航不是真相**：用里面的 `文件路径:行号` 去读真实代码确认现状。
 看到的和背景/知识库说的不一致时，**以代码为准并在方案里指出差异**。
@@ -62,7 +62,7 @@ fast_lane 判定：允许（1 个功能点，且为单文件小改动）
 铁律：
 
 - **一行 = 一个用户可感知的功能点**，不是一行 = 一个文件。用 `A`/`B`/`C`… 编号，不重号。
-- 起点查 `knowledge/features.md` 的功能 → 入口映射；**改到共享数据、公共组件、公共接口时，
+- 起点查 `project/knowledge/features.md` 的功能 → 入口映射；**改到共享数据、公共组件、公共接口时，
   必须 `rg -n` 反查所有引用点**，把受影响入口逐行列出。只查知识库会漏——它是正向表，
   回答不了"改了这份数据会影响哪些页面"。
 - `回归要求` 含边界条件（空列表、无权限、接口报错）；代码引用带 `文件路径:行号`，

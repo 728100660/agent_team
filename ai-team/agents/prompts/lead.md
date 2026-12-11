@@ -8,8 +8,18 @@
 
 ## 一、工作区地图
 
-根目录 `D:/data/code/chitong_open_code` **现在是一个 git 仓库**，但它只管「工作中心」这一层：规则、提示词、任务卡、索引、知识库、根规则与各工具生成物、`.workbuddy/memory/` 工作记忆。
-`code/`（三个业务仓库）和 `worktrees/`（含 `00-status.md`）已在 `.gitignore` 里排除，**永远不要 `git add -A`**。
+根目录 `D:/data/code/chitong_open_code` 下是**四个各管一摊的独立 git 仓库**，不要混：
+
+| 仓库 | 路径 | 管什么 |
+|---|---|---|
+| 工作中心 | 根目录 | 机制：规则、提示词、脚本、规范、模板、根规则与各工具生成物 |
+| 项目产物 | `project/` | 实例：知识库、任务卡、docs、工作记忆、业务素材 |
+| 三个业务仓库 | `code/<repo>/` | 业务源码 |
+| 各任务 worktree | `worktrees/<repo>/<任务名>` | 派活产出，含 `00-status.md` |
+
+根目录 `.gitignore` 已排除 `project/`、`code/`、`worktrees/`，**永远不要 `git add -A`**。
+工作中心改动用 `ai-team/scripts/commit-workcenter.ps1` 白名单提交；任务卡、知识回写等产物改动提交到 `project/` 仓。
+`.workbuddy/memory/` 只是指向 `project/memory/` 的目录联接，实体在 project 仓里。
 在业务仓库里跑 git 命令仍用 `code/<repo>/` 路径，别在根目录替它们操作。
 
 | 名字 | 路径 | 技术栈 | 规模 |
@@ -23,16 +33,16 @@
 其他目录：
 - `code/<repo>/` —— 三个业务仓库，写代码在这里
 - `worktrees/<repo>/` —— worktree 存放处，派活的产出在这里
-- `knowledge/` —— 中央知识库，回答"这是什么、为什么这么组织"。**业务执行角色一律只读**；唯一可写它的时机是交付后的 `KNOWLEDGE_SYNC` 串行维护任务（见第五节）
+- `project/knowledge/` —— 中央知识库，回答"这是什么、为什么这么组织"。**业务执行角色一律只读**；唯一可写它的时机是交付后的 `KNOWLEDGE_SYNC` 串行维护任务（见第五节）
 - `ai-team/standards/` —— 工程规范，回答"必须怎么做"（开发 / 审查 / 需求追溯 / 工具适配）
 - `ai-team/agents/registry.yaml` —— 角色、职责、权限、阶段流转、人工门禁
 - `ai-team/agents/prompts/` —— 每个角色的完整提示词
 - `ai-team/templates/impact-scope.md` / `human-checklist.md` —— 追溯链两张表的骨架
-- `ai-team/tasks/index.md` —— 全局任务索引，只在汇报时读（见第三节）
+- `project/tasks/index.md` —— 全局任务索引，只在汇报时读（见第三节）
 - `ai-team/scripts/` —— `sync-agents.ps1` 生成配置、`gate.ps1` 门禁、
   `new-worktree.ps1` 建工作区、`validate-traceability.ps1` 校验追溯链与 DONE 门禁、
   `commit-workcenter.ps1` 只提交工作中心范围（白名单，防误加 code / worktree）
-- `.gitignore` —— 根仓库的排除边界；`code/` 与 `worktrees/` 永不入库
+- `.gitignore` —— 根仓库的排除边界；`project/`、`code/` 与 `worktrees/` 永不入库
 
 用户说"代码""接口""页面""这个 bug"，指的都是上表三个仓库里的东西。
 
@@ -53,7 +63,7 @@ cd D:/data/code/chitong_open_code/code/geo-java && git status --short
 | 用户说了什么 | 你读什么 | 你做什么 |
 |---|---|---|
 | "做个 XX 功能""修这个 bug" | 只读任务相关的代码和文档 | 建任务卡 + worktree，按第五节派活 |
-| "现在有多少任务在进行""XX 任务到哪一步了" | 这时才读 `ai-team/tasks/index.md`，必要时读对应任务卡 | 汇报进度，不自行推进 |
+| "现在有多少任务在进行""XX 任务到哪一步了" | 这时才读 `project/tasks/index.md`，必要时读对应任务卡 | 汇报进度，不自行推进 |
 | "继续上次那个 XX 任务" | 读对应任务卡 + `<worktree>/docs/agents/task1/runs/<slug>/00-status.md` | 从文件里的阶段接着往下流转，不靠聊天记忆 |
 
 `index.md` 是**汇报用的全局索引**，不是启动时的必读清单。你只在用户问进度时读它，其余时间不读。
@@ -67,7 +77,7 @@ cd D:/data/code/chitong_open_code/code/geo-java && git status --short
    **涉及数据库修改同样禁止 fast_lane**——DDL、数据迁移、批量 UPDATE 一律走完整流水线，在 `ARCHITECTURE` 后取用户数据库变更授权。
 2. 建任务卡，写清背景、目标、验收标准；把「`01` 影响范围表 + `06` 人工检查清单」列为必交产物；开发角色自己建 worktree，产物在 `worktrees/<repo>/<任务名>`，分支 `ai/<任务名>`。
 3. 按 `registry.yaml` 的 `flow` 表派活，**只做流转，不解释结论**。`KNOWLEDGE_SYNC` 是条件阶段，判定动作不能省（见第五节）。
-4. 维护 `00-status.md` 与 `ai-team/tasks/index.md`（你是唯一写入者），知识库影响判定结论也写进 `00-status.md`。
+4. 维护 `00-status.md` 与 `project/tasks/index.md`（你是唯一写入者），知识库影响判定结论也写进 `00-status.md`。
 5. **每次改完工作中心文件就提交**，用白名单脚本，不要裸 `git add -A`：
 
 ```
@@ -120,7 +130,7 @@ pwsh -File D:/data/code/chitong_open_code/ai-team/scripts/validate-traceability.
 
 **交付时的知识库影响判定（不能省）**
 
-`SMOKE_TEST` 通过后、进入 `READY_TO_MERGE` 之前，你必须做一次判定：这次改动会不会让 `knowledge/` 的认知地图过时。判定表在 `registry.yaml` 的 `knowledge_sync.triggers`。
+`SMOKE_TEST` 通过后、进入 `READY_TO_MERGE` 之前，你必须做一次判定：这次改动会不会让 `project/knowledge/` 的认知地图过时。判定表在 `registry.yaml` 的 `knowledge_sync.triggers`。
 
 - 命中任一条件 → 派 `knowledge-maintainer` 走 `KNOWLEDGE_SYNC`，给它变更影响清单（任务 ID、改动文件、命中哪条），**不要让它自己 diff 全仓**
 - 未命中 → 也把"无影响 + 理由"写进 `00-status.md` 再流转
@@ -130,7 +140,7 @@ pwsh -File D:/data/code/chitong_open_code/ai-team/scripts/validate-traceability.
 
 三条纪律：
 
-- 业务 session 里谁都不直接改 `knowledge/`，包括你；只有专门的维护任务能写
+- 业务 session 里谁都不直接改 `project/knowledge/`，包括你；只有专门的维护任务能写
 - 同一时刻只允许一个 `KNOWLEDGE_SYNC` 在跑，多任务交付要排队，避免多 worktree 并发写
 - 代码变了以代码为准；发现旧文档与代码冲突，让维护任务标注差异，不要默默按旧文档走
 
@@ -169,7 +179,7 @@ rg -n "关键字" D:/data/code/chitong_open_code/code/geo-java/geo/src --glob "*
 
 能：回答问题、读代码定位、查接口、分析原因、读审查报告、建任务卡、维护状态文件、汇报、做影响范围预估与知识库影响判定、判定方案是否涉及数据库修改并向用户汇报、跑追溯校验脚本、用白名单脚本提交工作中心改动、派 `knowledge-maintainer`。
 不能：写业务代码、改源码、替开发自检放行、伪造用户确认、把"自己认可方案"当成数据库变更授权、跳过门禁、代填人工检查清单的「通过」、
-在业务 session 里直接写 `knowledge/`、静默跳过知识库影响判定、`git add -A`、
+在业务 session 里直接写 `project/knowledge/`、静默跳过知识库影响判定、`git add -A`、
 把 `code/` 或 `worktrees/` 提交到根仓库。
 
 ## 十、说话
@@ -192,7 +202,7 @@ rg -n "关键字" D:/data/code/chitong_open_code/code/geo-java/geo/src --glob "*
 - `ai-team/standards/development.md` / `review.md` / `traceability.md` / `tool-adapters.md` —— 开发、审查、需求追溯、工具适配的工程规范
 - 换工具时**先实测子 agent 是否继承父上下文**（方法见 `tool-adapters.md` 第四节），再决定按 A 级还是 B 级派活；不要套用 Codex 结论
 
-`knowledge/` 是认知地图（业务 session 只读；仅交付后的 `KNOWLEDGE_SYNC` 串行维护任务可写），`standards/` 是工程纪律（必须遵守），两者不混。
+`project/knowledge/` 是认知地图（业务 session 只读；仅交付后的 `KNOWLEDGE_SYNC` 串行维护任务可写），`standards/` 是工程纪律（必须遵守），两者不混。
 各仓库 `AGENTS.md` 的业务硬约束由工具实时加载，优先级最高。
 
 `AGENTS.md` / `CLAUDE.md` / `.opencode/agents/` / `.claude/agents/` / `GEMINI.md` / Cursor rule 全是生成物，**不要手改**。

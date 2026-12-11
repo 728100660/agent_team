@@ -19,13 +19,13 @@
 #   retry_limit     同一阶段最多返工轮数，超限转人工
 #
 # 铁律：lead.code 恒为 deny。中枢永远不改业务代码，除非用户明确授权。
-# 铁律：knowledge/ 只有 KNOWLEDGE_SYNC 维护任务可写；业务 session 与 lead 一律只读。
+# 铁律：project/knowledge/ 只有 KNOWLEDGE_SYNC 维护任务可写；业务 session 与 lead 一律只读。
 #       flow 里 conditional: true 的阶段表示"判定命中才派，但判定动作本身不可省"。
 # 铁律：影响范围 > 1 个功能点 → 禁止 fast_lane；人工检查清单全部「通过」才允许授权 DONE。
 #       追溯链完整规则见 ai-team/standards/traceability.md。
 # 铁律：方案涉及数据库修改 → ARCHITECTURE 确认后必须单独向用户汇报并取得明确同意，
 #       lead 自己认可方案不算数；含 DB 修改一律禁止 fast_lane。判定与授权留痕在 00-status.md。
-# 铁律：容器根仓库只管工作中心；code/ 与 worktrees/ 永不入库，lead 每次改完立即提交。
+# 铁律：机制进根仓、产物进 project/ 仓；code/ 与 worktrees/ 永不入库，lead 每次改完立即提交。
 # 铁律：子 agent 昂贵且工具行为各异 —— 并发数恒为 1，无任何例外。
 #       禁止一轮派完整流水线，理由是质量门禁（人工确认点不能被跳过），不是省 token；
 #       每个子 agent 派活描述第一行写工具调用预算（<= 25 次）。
@@ -82,11 +82,11 @@ roles:
       - 只用 commit-workcenter.ps1 白名单提交；禁止 git add -A，code/ 与 worktrees/ 永不入库
       - 交付时（SMOKE_TEST PASS 后）必须做知识库影响判定，结论写入 00-status.md
       - 判定命中才派 knowledge-maintainer 串行回写；未命中也要留痕，不能静默跳过
-      - 业务执行角色一律只读 knowledge/，只有专门的 KNOWLEDGE_SYNC 维护任务可写
+      - 业务执行角色一律只读 project/knowledge/，只有专门的 KNOWLEDGE_SYNC 维护任务可写
       - 向用户汇报进度，不自行判定完成
     input:
       - 用户本轮对话给出的需求（任务来源）
-      - 按需：用户问进度时读 ai-team/tasks/index.md
+      - 按需：用户问进度时读 project/tasks/index.md
       - 按需：用户指定继续某任务时读 <worktree>/docs/agents/task1/runs/<slug>/00-status.md
       - 派活前：ai-team/standards/traceability.md 第六节（通道判定）
       - 提交入口：ai-team/scripts/commit-workcenter.ps1（白名单，防误加 code / worktree）
@@ -94,7 +94,7 @@ roles:
       - 交付时：registry.yaml 的 knowledge_sync.triggers 判定表
     output:
       - <worktree>/docs/agents/task1/runs/<slug>/00-status.md（含知识库影响判定结论、通道判定结论、机器校验结果）
-      - ai-team/tasks/index.md
+      - project/tasks/index.md
     retry_limit: 2
 
   - id: design
@@ -113,7 +113,7 @@ roles:
       - 改到共享数据 / 公共组件 / 公共接口时，必须 rg -n 反查所有引用点，逐行列出受影响入口
     input:
       - 任务卡
-      - 必读：knowledge/INDEX.md → 按设计类型读 ui-design.md / architecture.md / features.md / tech-stack.md / database.md
+      - 必读：project/knowledge/INDEX.md → 按设计类型读 ui-design.md / architecture.md / features.md / tech-stack.md / database.md
       - 必读：ai-team/standards/traceability.md 第三节 + ai-team/templates/impact-scope.md
       - code/ 下三个仓库的现有页面与模块（只读，用 knowledge 里的行号指针定位）
     output:
@@ -136,7 +136,7 @@ roles:
       - 已批准的开发分析文档
       - 必读：ai-team/standards/development.md（开发规范完整版）
       - code/geo-java 现有代码
-      - 按需：knowledge/INDEX.md → architecture.md / features.md（找不到现成实现时才查）
+      - 按需：project/knowledge/INDEX.md → architecture.md / features.md（找不到现成实现时才查）
     output:
       - <worktree> 内的实现代码
       - 02-development-analysis.md 的执行记录
@@ -158,7 +158,7 @@ roles:
       - 已批准的设计与开发分析文档
       - 必读：ai-team/standards/development.md（开发规范完整版）
       - code/geo-vue 现有代码
-      - 按需：knowledge/INDEX.md → ui-design.md / features.md（找不到现成组件时才查）
+      - 按需：project/knowledge/INDEX.md → ui-design.md / features.md（找不到现成组件时才查）
     output:
       - <worktree> 内的实现代码
     retry_limit: 2
@@ -208,7 +208,7 @@ roles:
       - 01-requirements-and-design.md 的 「影响范围表」固定章节（核对改动边界）
       - 必读：ai-team/standards/review.md（审查规范完整版）
       - 必读：ai-team/standards/traceability.md 第五节
-      - 必读：knowledge/INDEX.md → architecture.md 目录地图 + features.md 对应业务域（审查需项目级基准）
+      - 必读：project/knowledge/INDEX.md → architecture.md 目录地图 + features.md 对应业务域（审查需项目级基准）
     output:
       - <worktree>/docs/agents/task1/runs/<slug>/05-review-report.md
     retry_limit: 2
@@ -254,10 +254,10 @@ roles:
       - 禁止全仓遍历，先 rg 定向定位
     input:
       - 中枢给出的变更影响清单（任务 ID、改动文件、命中 knowledge_sync.triggers 哪一条）
-      - knowledge/ 现有文档
+      - project/knowledge/ 现有文档
       - 代码事实（用 rg 定向定位，禁止全仓遍历）
     output:
-      - knowledge/ 下更新的文档
+      - project/knowledge/ 下更新的文档
       - 回写记录：改了哪些文档、依据哪个任务、仍未覆盖的区域
     retry_limit: 1
 
@@ -323,7 +323,7 @@ knowledge_sync:
     - 单函数内部实现调整，模块边界与对外契约不变
   maintainer_input:
     - 中枢给出的变更影响清单（任务 ID、改动文件、命中 triggers 哪一条）
-    - knowledge/ 现有文档
+    - project/knowledge/ 现有文档
     - 代码事实（用 rg 定向定位，禁止全仓遍历）
 
 # 快速流程：影响功能点数 = 1 且单文件小改动 / 明确 bug 时启用
@@ -411,22 +411,30 @@ hard_gates:
     evidence: validate-traceability.ps1 -ForDone 的 PASS 输出 + 时间写入 00-status.md
     note: 状态只能由人改；有「待检查」或「不通过」就不授权，lead 不得解释结论
 
-# 容器根仓库：只管工作中心这一层，不管业务代码
-# 三个业务仓库和所有 worktree 各自是独立 git 仓库，绝不进入本仓库
+# 两个 git 仓库：机制与实例物理分开，各自可独立演进
+# 工作中心仓（根目录）只追踪机制；project/ 仓追踪项目产物；code/ 与 worktrees/ 各自独立
 workcenter_repo:
   root: D:/data/code/chitong_open_code
-  purpose: 追踪规则、提示词、任务卡、索引、知识库、生成物、工作记忆的变更
-  ignore: [code/, worktrees/, geo-vue/, geo-vue-deps-backup-*, claude-hub/, ai-team/logs/*.log]
+  purpose: 只追踪机制——规则、提示词、脚本、规范、模板、根规则与各工具生成物
+  ignore: [project/, code/, worktrees/, geo-vue/, geo-vue-deps-backup-*, claude-hub/, ai-team/logs/*.log, .workbuddy/]
   tracked:
-    - .gitignore
-    - 根目录 *.md（规则入口、部署文档、业务素材）
-    - ai-team/
-    - knowledge/
-    - docs/
-    - .workbuddy/memory/
+    - .gitignore / .gitattributes
+    - 根目录 *.md（规则入口、部署文档；业务素材已移入 project/）
+    - ai-team/（除 tasks/ 与 logs/）
     - .opencode/ / .claude/ / .codex/ / .cursor/
   commit_entry: ai-team/scripts/commit-workcenter.ps1
-  commit_trigger: 每次改完工作中心文件后立即提交（建卡、阶段流转、知识库回写、规则调整）
+  commit_trigger: 每次改完机制文件后立即提交（规则、提示词、脚本、生成物）
   commit_message: "[任务ID/阶段] 做了什么"
-  blind_spot: 00-status.md 在 worktrees/ 内被排除；根仓库只看到 index.md 与任务卡的阶段摘要
-  forbidden: git add -A、把 code/ 或 worktrees/ 提交到根仓库
+  forbidden: git add -A、把 project/ / code/ / worktrees/ 提交到根仓库
+project_repo:
+  root: D:/data/code/chitong_open_code/project
+  purpose: 追踪项目实例产物——知识库、任务卡与索引、docs、工作记忆、业务素材
+  tracked:
+    - knowledge/
+    - tasks/
+    - docs/
+    - memory/（根目录 .workbuddy/memory 是指向这里的目录联接）
+    - 根目录 *.md（业务素材）
+  commit_trigger: 建卡、阶段状态更新、知识库回写后立即提交
+  commit_message: "[任务ID/阶段] 做了什么"
+  blind_spot: 00-status.md 在 worktrees/ 内被排除；project 仓只看到 tasks/index.md 与任务卡的阶段摘要

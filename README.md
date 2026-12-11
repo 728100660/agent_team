@@ -1,6 +1,6 @@
 # 飞哨 GEO · 多 Agent 协作架构
 
-这套架构的目标：**换工具、换模型都不用改规则**。角色、提示词、模型绑定、工具配置四者解耦，任何 vibe coding 工具都能搭起同一套 agents 体系。
+这套架构的目标：**换工具、换模型、换项目都不用改机制**。角色、提示词、模型绑定、工具配置四者解耦，任何 vibe coding 工具都能搭起同一套 agents 体系；机制（工作中心仓）与项目产物（`project/` 仓）物理分开，多个项目各自调优不冲突。
 
 ---
 
@@ -46,7 +46,35 @@ pwsh -File ai-team/scripts/sync-agents.ps1
 
 改任何行为 → 改真相源 → 重跑生成。**不要在生成物里直接改**，下次重跑会被覆盖。
 
-### 中央知识库 `knowledge/`（人工维护资产）
+### 两个 git 仓库：机制与实例分开
+
+```
+D:/data/code/chitong_open_code/        ← 工作中心仓（机制）
+├── ai-team/          registry / prompts / standards / scripts / templates
+├── AGENTS.md / CLAUDE.md / GEMINI.md  生成物
+├── .opencode/ .claude/ .codex/ .cursor/
+└── .gitignore / README.md
+
+project/                              ← 项目产物仓（独立 git，实例）
+├── knowledge/        中央知识库
+├── tasks/            任务卡 + index.md
+├── docs/             项目文档
+├── memory/           工作记忆（.workbuddy/memory 是它的目录联接）
+└── *.md              业务素材
+
+code/<repo>/                          ← 三个业务仓库，各自独立 git
+worktrees/<repo>/<任务名>/            ← 各任务 worktree，各自独立 git
+```
+
+| 改动性质 | 提交到 |
+|---|---|
+| agent 怎么干活：门禁、审查规范、追溯规则、提示词、脚本 | 工作中心仓 |
+| 这个项目是什么：知识库、任务卡、docs、工作记忆、业务素材 | `project/` 仓 |
+| 业务代码 | `code/<repo>/` 各自 |
+
+**铁律：不在 `project/` 里改机制，也不在工作中心仓里留产物。** 两个项目都调优机制时改工作中心仓，走正常 pull/merge；项目特有的信息各写各的 `project/`，不会撞车。换项目 = 换 `project/` + `code/`，机制层一行不动。
+
+### 中央知识库 `project/knowledge/`（人工维护资产）
 
 六份文档，是项目级认知地图，**不是**真相源、也**不是**生成物——它是从代码和现有文档提炼出来的人工维护资产：
 
@@ -63,7 +91,7 @@ pwsh -File ai-team/scripts/sync-agents.ps1
 
 **与 `standards/` 的分工**：knowledge 回答"这是什么、为什么这么组织"，standards 回答"必须怎么做"。两者不混；各仓库 `AGENTS.md` 的业务硬约束由工具实时加载，优先级最高。
 
-**维护纪律与触发链**：业务 session 与 `lead` 一律只读本库；唯一可写的是交付后的 `KNOWLEDGE_SYNC` 条件阶段（`SMOKE_TEST` PASS 之后、`READY_TO_MERGE` 之前）。`lead` 必须按 `registry.yaml` 的 `knowledge_sync.triggers` 做一次影响判定并把结论写进 `00-status.md`：命中才派 `knowledge-maintainer` 串行回写，未命中也要写明"无影响 + 理由"，**判定动作本身不可跳过**。多任务交付串行排队，避免多 worktree 并发写冲突。每条结论带 `文件路径:行号`，代码变了以代码为准并报告差异。判定表与触发链同时写在 `knowledge/INDEX.md` 第六节（agent 会读的地方）。
+**维护纪律与触发链**：业务 session 与 `lead` 一律只读本库；唯一可写的是交付后的 `KNOWLEDGE_SYNC` 条件阶段（`SMOKE_TEST` PASS 之后、`READY_TO_MERGE` 之前）。`lead` 必须按 `registry.yaml` 的 `knowledge_sync.triggers` 做一次影响判定并把结论写进 `00-status.md`：命中才派 `knowledge-maintainer` 串行回写，未命中也要写明"无影响 + 理由"，**判定动作本身不可跳过**。多任务交付串行排队，避免多 worktree 并发写冲突。每条结论带 `文件路径:行号`，代码变了以代码为准并报告差异。判定表与触发链同时写在 `project/knowledge/INDEX.md` 第六节（agent 会读的地方）。
 
 ### 需求追溯链：影响范围 → 人工检查清单
 
@@ -77,7 +105,7 @@ pwsh -File ai-team/scripts/sync-agents.ps1
 | 人工检查清单 | `SMOKE_TEST` / `smoke-tester` | `06-acceptance-report.md` 固定章节 `## 人工检查清单` | 人工逐条勾，是授权 `DONE` 的前置 |
 
 - 一行 = 一个用户可感知**功能点**（`A`/`B`/`C`…），不是一行 = 一个文件。
-  起点查 `knowledge/features.md`；改到共享数据 / 公共组件 / 公共接口必须 `rg -n` 反查所有引用点。
+  起点查 `project/knowledge/features.md`；改到共享数据 / 公共组件 / 公共接口必须 `rg -n` 反查所有引用点。
 - 清单是「人做判断」的清单，**不要求人亲手复现**。操作列必须以 `[实操]` 或 `[核证据]` 开头：
   - `[实操]` —— 人点几下能做完，前置写进「验收前准备」，禁止「模拟 / 投递 / 重放 / 造数」这类动词。
   - `[核证据]` —— 人只核对证据，预期带 `.png` / `.log` 等路径，自动化区必须有同编号用例。
@@ -118,11 +146,11 @@ fast       快速修复/冒烟，要快、便宜
 - 中枢永远不改代码，无论多小。小改动派 `quick-fix`，大改动派完整流水线。
 - 审查/测试结论是结构化的（PASS/FAIL + P0/P1 + 触发路径），脚本校验，中枢不解释结论。
 - 默认终点 `READY_TO_MERGE`，`DONE` 只在用户明确授权后由人工提交合并。
-- 交付时必做知识库影响判定并留痕；`knowledge/` 只有 `KNOWLEDGE_SYNC` 维护任务可写。
+- 交付时必做知识库影响判定并留痕；`project/knowledge/` 只有 `KNOWLEDGE_SYNC` 维护任务可写。
 - UI 设计与架构阶段后必须有用户原话确认，沉默不构成确认；`UI_DESIGN` 确认时 `01` 影响范围表一起拍板。
 - 方案涉及数据库修改 → `ARCHITECTURE` 确认后**单独向你汇报变更清单并取明确同意**才准开发；lead 自己认可不算，且禁止走快速通道。
 - 影响功能点数 > 1 禁止 `fast_lane`；人工检查清单全部「通过」才允许授权 `DONE`，状态只能由人改。
-- 根仓库只管工作中心；每次改完立即用白名单脚本提交，`code/` 与 `worktrees/` 永不入库。
+- 机制进根仓、产物进 `project/` 仓；每次改完立即提交对应仓库，`project/`、`code/` 与 `worktrees/` 永不进入根仓。
 - 子 agent 并发数恒为 1（前后端也不并发）；lead 自主按 `flow` 推进，只在硬门禁处取用户确认；不一轮派完整流水线（质量门禁，非省钱）。
 - 换工具先实测子 agent 行为（见 `tool-adapters.md` 第四节），不套用 Codex 结论。
 - 同一阶段返工最多 2 轮，超限转人工。
@@ -144,18 +172,22 @@ fast       快速修复/冒烟，要快、便宜
 ### 步骤 1：放置仓库
 
 ```
-D:\data\code\chitong_open_code\        ← 容器目录，不是 git 仓库
+D:\data\code\chitong_open_code\        ← 工作中心仓（机制）
+├── project\                           ← 项目产物仓（独立 git）
 ├── code\
 │   ├── geo-java\                      ← 独立 git 仓库，dev 分支
 │   ├── geo-vue\                       ← 独立 git 仓库，dev 分支
 │   └── geo-miniapp\                   ← 独立 git 仓库，dev 分支
+└── worktrees\
 ```
 
-把整个目录拷到新电脑（或分别 clone 三个仓库到 `code/` 下）。
-容器根目录**已经是一个 git 仓库**，但它只管工作中心：`.gitignore` 已排除 `code/` 与 `worktrees/`。
-根目录的 `git status` 只反映规则、任务卡、知识库、生成物和工作记忆的变更；业务代码请去 `code/<repo>/` 里看。
-若整个目录拷贝时丢了 `.git`，在根目录 `git init` 后用 `commit-workcenter.ps1` 做一次基线提交即可
-（`.gitignore` 会挡住 `code/` 与 `worktrees/`）。
+把整个目录拷到新电脑，或分别 clone。根目录是工作中心仓，`.gitignore` 已排除 `project/`、`code/`、`worktrees/`。
+根目录 `git status` 只看机制变更；`cd project && git status` 看知识库、任务卡、docs、工作记忆的变更。
+
+若拷贝时丢了 `.git`：
+- 根目录 `git init` 后用 `commit-workcenter.ps1` 做基线提交
+- `project/` 下 `git init` + `git add -A` 做基线提交
+- 重建目录联接（PowerShell）：`New-Item -ItemType Junction -Path .workbuddy\memory -Target project\memory`
 
 ### 步骤 2：确认真相源完整
 
@@ -245,9 +277,9 @@ ls .claude/agents/            # 8 个 md
 # 2. 模型绑定正确
 pwsh -File ai-team/scripts/sync-agents.ps1 -Show
 
-# 3. 工作中心仓库健康（只看工作中心，不含业务仓库）
-git status --short
-git log -3 --oneline
+# 3. 两个工作中心仓库各自健康
+git status --short                  # 根仓：只看机制
+git -C project status --short       # project 仓：知识库 / 任务卡 / docs / 记忆
 
 # 4. 三个业务仓库 git 健康
 git -C code/geo-java rev-parse --short HEAD
@@ -269,8 +301,9 @@ git -C code/geo-miniapp rev-parse --short HEAD
 | 改某角色的提示词 | `ai-team/agents/prompts/<id>.md` |
 | 换模型 | `ai-team/config/models.yaml` |
 | 改阶段流转 | `registry.yaml` 的 `flow` 段 |
-| 改知识库回写的触发条件 | `registry.yaml` 的 `knowledge_sync.triggers` 段 + `knowledge/INDEX.md` 第六节 |
+| 改知识库回写的触发条件 | `registry.yaml` 的 `knowledge_sync.triggers` 段 + `project/knowledge/INDEX.md` 第六节 |
 | 改人工门禁 | `registry.yaml` 的 `hard_gates` 段 |
+| 改知识库 / 任务卡 / docs / 工作记忆 | `project/` 下的对应目录，提交到 project 仓（不碰机制层） |
 | 提交工作中心改动 | `ai-team/scripts/commit-workcenter.ps1`（白名单，禁止 `git add -A`） |
 | 改影响范围 / 检查清单规则 | `ai-team/standards/traceability.md` + `ai-team/templates/` + `registry.yaml` 的 `traceability` 段 |
 | 校验追溯链 / DONE 门禁 | `ai-team/scripts/validate-traceability.ps1` |
@@ -297,14 +330,15 @@ git -C code/geo-miniapp rev-parse --short HEAD
 
 ## 五、常见问题
 
-**Q：容器根目录的 git status 显示什么？**
-只显示工作中心的改动（规则、任务卡、知识库、生成物、工作记忆）。
-`code/` 和 `worktrees/` 已被 `.gitignore` 排除；业务代码去 `code/<repo>/` 里跑 git。
-逐阶段证据 `00-status.md` 在 worktree 内，根仓库看不到，看 `ai-team/tasks/index.md` 的阶段摘要。
+**Q：两个 git 仓库各显示什么？**
+根目录 `git status` 只显示机制改动（规则、提示词、脚本、生成物）。
+`cd project && git status` 显示项目产物改动（知识库、任务卡、docs、记忆、业务素材）。
+`code/` 与 `worktrees/` 都已被排除；逐阶段证据 `00-status.md` 在 worktree 内，两个仓都看不到，
+看 `project/tasks/index.md` 的阶段摘要。
 
-**Q：lead 改了工作中心，我怎么知道改了什么？**
-`git log` 看提交，`git show <id>` 看 diff。lead 每次改完都会用白名单脚本提交，
-message 带任务 ID 与阶段。如果发现没提交，说明流程没走完。
+**Q：lead 改了东西，我怎么知道改了什么？**
+在对应仓里 `git log` / `git show <id>`。机制改动由白名单脚本提交，
+产物改动进 `project/` 仓，message 都带任务 ID 与阶段。如果发现没提交，说明流程没走完。
 
 **Q：改了提示词但工具没反应？**
 重跑 `sync-agents.ps1`。OpenCode 从 `.opencode/agents/` 读，Claude Code 监听 `.claude/agents/` 几秒内生效，保险起见重开会话。

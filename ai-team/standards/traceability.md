@@ -26,7 +26,7 @@
 
 | 产物 | 阶段 | owner | 落点 | 谁确认 |
 |---|---|---|---|---|
-| 影响范围表 | `UI_DESIGN` | `design`（复用，它开工必读 `knowledge/features.md`） | `01-requirements-and-design.md` 固定章节 `## 影响范围表` | 借现有「产品设计确认」人工门禁一起确认 |
+| 影响范围表 | `UI_DESIGN` | `design`（复用，它开工必读 `project/knowledge/features.md`） | `01-requirements-and-design.md` 固定章节 `## 影响范围表` | 借现有「产品设计确认」人工门禁一起确认 |
 | 人工检查清单 | `SMOKE_TEST` | `smoke-tester`（复用） | `06-acceptance-report.md` 固定章节 `## 人工检查清单` | 人工逐条勾选，是 `READY_TO_MERGE → DONE` 的前置 |
 
 不新增 `impact-analyzer` 角色，不新增 `07` 号交付物。
@@ -51,7 +51,7 @@ fast_lane 判定：禁止（3 个功能点 > 1）
 填写规则：
 
 1. **一行 = 一个用户可感知的功能点**，不是一行 = 一个文件。功能点用大写字母 `A`/`B`/`C`… 编号，不重号。
-2. `入口 / 页面` 写用户从哪进去，用 `knowledge/features.md` 的功能 → 入口映射反查；
+2. `入口 / 页面` 写用户从哪进去，用 `project/knowledge/features.md` 的功能 → 入口映射反查；
    共享数据、公共组件、公共接口被改动时，**必须用 `rg -n` 反查所有引用点**，把受影响入口逐行列出。
    只查知识库不够：知识库是「功能 → 代码」正向表，回答不了"改了这份数据会影响哪些页面"。
 3. `代码位置` 写 `文件路径:行号`；确实还没定位到就写「待定位」，但不能整列为空。
@@ -173,6 +173,6 @@ pwsh -File D:/data/code/chitong_open_code/ai-team/scripts/validate-traceability.
 
 ## 九、与知识库的关系
 
-`knowledge/features.md` 是「功能 → 后端入口 / 前端入口 / 小程序入口」的正向映射，
+`project/knowledge/features.md` 是「功能 → 后端入口 / 前端入口 / 小程序入口」的正向映射，
 是列影响范围表的**起点**；反向查引用点必须落到代码（`rg -n`）。
-本规范不写 `knowledge/` 的业务认知内容，知识库回写仍走 `KNOWLEDGE_SYNC` 条件阶段。
+本规范不写 `project/knowledge/` 的业务认知内容，知识库回写仍走 `KNOWLEDGE_SYNC` 条件阶段。

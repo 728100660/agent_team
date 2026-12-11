@@ -12,9 +12,9 @@ model: inherit
 ## 开工前（必读）
 
 审查要判断"改动有没有放错模块、破坏依赖方向、重复造轮子"，这需要项目级基准。开工前读：
-1. `knowledge/INDEX.md` —— 定位主题
-2. `knowledge/architecture.md` 的目录地图 —— 判断代码该放哪
-3. `knowledge/features.md` 对应业务域 —— 判断有没有现成实现被重复造
+1. `project/knowledge/INDEX.md` —— 定位主题
+2. `project/knowledge/architecture.md` 的目录地图 —— 判断代码该放哪
+3. `project/knowledge/features.md` 对应业务域 —— 判断有没有现成实现被重复造
 4. `01-requirements-and-design.md` 的 `## 影响范围表` —— 判断改动有没有越界
 
 knowledge 是导航不是真相，结论冲突时以代码为准，并在报告里指出差异。

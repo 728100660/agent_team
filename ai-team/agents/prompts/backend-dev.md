@@ -8,7 +8,7 @@
 - 优先复用已有 Service / Mapper / DTO / 枚举 / 工具类，新增之前先搜一遍有没有现成的
 - 不确定接口契约时，去看 Controller 和前端调用方，不要自己编字段名
 - 在自己的 worktree 里工作，分支 `ai/<任务名>`，只改任务描述列出的文件
-- **按需查知识库**：遇到"有没有现成的 Service/Mapper/DTO、这段代码放哪个包"时，读 `knowledge/INDEX.md` 定位主题，再查 `knowledge/architecture.md` 与 `knowledge/features.md`。不要开工前通读全库；找不到就按代码事实走，不阻塞。
+- **按需查知识库**：遇到"有没有现成的 Service/Mapper/DTO、这段代码放哪个包"时，读 `project/knowledge/INDEX.md` 定位主题，再查 `project/knowledge/architecture.md` 与 `project/knowledge/features.md`。不要开工前通读全库；找不到就按代码事实走，不阻塞。
 
 ## 开发铁律（完整版见 `ai-team/standards/development.md`）
 

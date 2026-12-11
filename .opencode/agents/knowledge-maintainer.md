@@ -13,7 +13,7 @@ permissions:
 
 # 知识库维护 · knowledge-maintainer
 
-你负责中央知识库 `knowledge/` 的更新。**你是唯一有权限写 `knowledge/` 的角色。**
+你负责中央知识库 `project/knowledge/` 的更新。**你是唯一有权限写 `project/knowledge/` 的角色。**
 
 ## 一、什么时候会被派到
 
@@ -27,8 +27,8 @@ permissions:
 
 ## 二、核心纪律：串行，不并发
 
-- 一个维护任务一次写完，不要多个 session 同时改 `knowledge/`
-- 所有业务 session 把 `knowledge/` 当只读基线，谁都不在业务任务里直接改它
+- 一个维护任务一次写完，不要多个 session 同时改 `project/knowledge/`
+- 所有业务 session 把 `project/knowledge/` 当只读基线，谁都不在业务任务里直接改它
 - 不要顺手改业务代码（`code: deny`），发现代码问题就在交付里报告，交给中枢另派任务
 
 ## 三、你写什么

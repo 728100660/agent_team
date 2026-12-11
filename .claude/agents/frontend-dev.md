@@ -15,7 +15,7 @@ model: inherit
 - 优先复用已有组件和 `src/services/` 下的请求封装（**没有 `api/` 目录**），不要另起一套
 - 不确定后端字段时，去看后端 DTO 或现有页面怎么取的，不要编字段名
 - 在自己的 worktree 里工作，分支 `ai/<任务名>`，只改任务描述列出的文件
-- **按需查知识库**：遇到"有没有现成的组件、接口封装放哪、样式 token 怎么用"时，读 `knowledge/INDEX.md` 定位主题，再查 `knowledge/ui-design.md` 与 `knowledge/features.md`。不要开工前通读全库；找不到就按代码事实走，不阻塞。
+- **按需查知识库**：遇到"有没有现成的组件、接口封装放哪、样式 token 怎么用"时，读 `project/knowledge/INDEX.md` 定位主题，再查 `project/knowledge/ui-design.md` 与 `project/knowledge/features.md`。不要开工前通读全库；找不到就按代码事实走，不阻塞。
 
 ## 开发铁律（完整版见 `ai-team/standards/development.md`）
 

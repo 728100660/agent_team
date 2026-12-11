@@ -8,11 +8,11 @@
     也不让「改了工作中心却没提交」变成一句无法追溯的口头汇报。
 
     白名单路径（相对容器根目录）：
-      .gitignore, AGENTS.md, CLAUDE.md, GEMINI.md, README.md,
-      ai-team/, knowledge/, docs/, .workbuddy/memory/,
-      .opencode/, .claude/, .codex/, .cursor/
+      .gitignore, .gitattributes, AGENTS.md, CLAUDE.md, GEMINI.md, README.md,
+      ai-team/, .opencode/, .claude/, .codex/, .cursor/
 
-    提交前会检查暂存区，若含 code/ / worktrees/ 等排除路径直接报错退出。
+    项目产物（knowledge / tasks / docs / memory / 业务素材）在 project/ 独立仓，
+    不归本脚本提交。提交前检查暂存区，含 project/ / code/ / worktrees/ 直接报错。
 
 .PARAMETER Message
     一句话说清改了什么。建议写「动作 + 对象」，不要写「更新」两个字。
@@ -50,13 +50,13 @@ try {
 
     $allow = @(
         '.gitignore', '.gitattributes', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md', 'README.md',
-        'ai-team', 'knowledge', 'docs', '.workbuddy/memory',
+        'ai-team',
         '.opencode', '.claude', '.codex', '.cursor'
     )
     $rootMd = @(Get-ChildItem -Path $root -Filter '*.md' -File -ErrorAction SilentlyContinue |
                 ForEach-Object { $_.Name })
     if ($rootMd.Count -gt 0) { $allow += $rootMd }
-    $denyPrefix = @('code/', 'worktrees/', 'geo-vue/', 'geo-vue-deps-backup-', 'claude-hub/')
+    $denyPrefix = @('project/', 'code/', 'worktrees/', 'geo-vue/', 'geo-vue-deps-backup-', 'claude-hub/')
 
     $staged = @(& git diff --cached --name-only)
     $bad = @()

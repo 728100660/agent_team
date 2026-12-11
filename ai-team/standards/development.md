@@ -68,7 +68,7 @@ Helper 职责必须单一，不要一个函数同时做查询 + 转换 + 业务�
   必要时跑 `EXPLAIN` / `EXPLAIN ANALYZE`，不能只看"有索引"就判断性能合理。
 - 页面只要 count / 简单状态 / 一个字段时，建独立轻量查询，不要复用带大量 JOIN 和子查询的重型 SQL。
 - 新增或修改表、字段必须提供表注释和字段注释，核对注释与业务含义一致。
-- 迁移脚本必须可回滚评估；全量 DDL 参考文件不能盲目执行（见 `knowledge/database.md`）。
+- 迁移脚本必须可回滚评估；全量 DDL 参考文件不能盲目执行（见 `project/knowledge/database.md`）。
 - 循环里禁止查库。
 
 ## 六、前端（Next.js / TypeScript / Taro）

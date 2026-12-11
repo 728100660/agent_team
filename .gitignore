@@ -1,5 +1,9 @@
-# 容器根仓库只管「工作中心」这一层。
-# 三个业务仓库和所有 worktree 各自是独立 git 仓库，绝不进入本仓库。
+# 容器根仓库只管「工作中心机制」这一层。
+# 项目产物（knowledge / tasks / docs / memory / 业务素材）统一放在 project/，
+# 由 project/ 下独立的 git 仓库追踪，不进入本仓库。
+
+# ── 项目产物（独立 git 仓库）──
+/project/
 
 # ── 业务仓库与工作树 ──
 /code/
@@ -13,9 +17,9 @@
 # ── 运行日志（噪音，不是配置）──
 ai-team/logs/*.log
 
-# ── 工作区数据：只跟踪工作记忆，其余本地数据不入库 ──
-.workbuddy/*
-!.workbuddy/memory/
+# ── 工作区数据 ──
+# .workbuddy/memory 是指向 project/memory 的目录联接，实体在 project 仓里
+.workbuddy/
 
 # ── 编辑器 / 系统临时文件 ──
 *.tmp
@@ -24,5 +28,4 @@ ai-team/logs/*.log
 
 # 明确保留（不要排除）：
 #   ai-team/config/baseline/  门禁基线，有价值
-#   .workbuddy/memory/        工作记忆，纯 md
 #   根规则与各工具生成物      用于发现「真相源改了但没重新生成」和手改生成物

@@ -50,7 +50,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$tasksDir = Join-Path $root "ai-team\tasks"
+$tasksDir = Join-Path $root "project\tasks"
 $logsDir = Join-Path $root "ai-team\logs"
 New-Item -ItemType Directory -Force -Path $tasksDir, $logsDir | Out-Null
 

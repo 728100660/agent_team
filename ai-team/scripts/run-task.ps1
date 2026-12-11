@@ -22,7 +22,7 @@
 
 .EXAMPLE
     pwsh -File .\run-task.ps1 -Stage plan
-    pwsh -File .\run-task.ps1 -Card ..\tasks\20261203-2230-xxx.md -Stage build
+    pwsh -File .\run-task.ps1 -Card ..\..\project\tasks\20261203-2230-xxx.md -Stage build
 #>
 [CmdletBinding()]
 param(
@@ -35,7 +35,7 @@ param(
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-$tasksDir = Join-Path $root "ai-team\tasks"
+$tasksDir = Join-Path $root "project\tasks"
 $logsDir = Join-Path $root "ai-team\logs"
 $promptsDir = Join-Path $root "ai-team\agents"
 
