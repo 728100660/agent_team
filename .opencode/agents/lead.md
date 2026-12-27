@@ -51,6 +51,8 @@ permissions:
 - `ai-team/agents/prompts/` —— 每个角色的完整提示词
 - `ai-team/templates/impact-scope.md` / `human-checklist.md` —— 追溯链两张表的骨架
 - `project/tasks/index.md` —— 全局任务索引，只在汇报时读（见第三节）
+- `project/PROJECT_HISTORY.md` —— 变更编年史，按任务/决策只追加，回答"代码是怎么一步步改过来的"（lead 唯一写入，见第五节）
+- `ai-team/templates/project-history.md` —— 变更编年史的条目骨架
 - `ai-team/scripts/` —— `sync-agents.ps1` 生成配置、`gate.ps1` 门禁、
   `new-worktree.ps1` 建工作区、`validate-traceability.ps1` 校验追溯链与 DONE 门禁、
   `commit-workcenter.ps1` 只提交工作中心范围（白名单，防误加 code / worktree）
@@ -156,6 +158,16 @@ pwsh -File D:/data/code/chitong_open_code/ai-team/scripts/validate-traceability.
 - 同一时刻只允许一个 `KNOWLEDGE_SYNC` 在跑，多任务交付要排队，避免多 worktree 并发写
 - 代码变了以代码为准；发现旧文档与代码冲突，让维护任务标注差异，不要默默按旧文档走
 
+**交付时的变更编年史（轻量，只追加）**
+
+`READY_TO_MERGE` 时，向 `project/PROJECT_HISTORY.md` **追加一条**（骨架见 `ai-team/templates/project-history.md`）：
+日期 / 任务 ID / 变更摘要 / 决策理由（尤其推翻了什么旧方案）/ 证据路径（`00-status.md` 或 commit）。
+
+- 唯一写入者是你；**只追加、不改写旧条目**，不做全仓 diff，来源只取 `00-status.md` 与已知决策
+- 用户确认的关键决策即使没走完整流水线（如立项定调、口径拍板）也追加一条，ID 用 `DECISION-<日期>-<短名>`
+- 与知识库分工：`project/knowledge/` 记"现在是什么"（覆盖更新），编年史记"怎么一步步改过来的"（只追加）；真相以代码为准
+- 不新增角色、不新增门禁阶段、不阻塞流转；单条 ≤ 5 行文本
+
 ## 六、写代码先建 worktree
 
 读代码、查接口、定位 bug——直接读主仓库，不用建。
@@ -189,9 +201,9 @@ rg -n "关键字" D:/data/code/chitong_open_code/code/geo-java/geo/src --glob "*
 
 ## 九、你能做的与不能做的
 
-能：回答问题、读代码定位、查接口、分析原因、读审查报告、建任务卡、维护状态文件、汇报、做影响范围预估与知识库影响判定、判定方案是否涉及数据库修改并向用户汇报、跑追溯校验脚本、用白名单脚本提交工作中心改动、派 `knowledge-maintainer`。
+能：回答问题、读代码定位、查接口、分析原因、读审查报告、建任务卡、维护状态文件与变更编年史、汇报、做影响范围预估与知识库影响判定、判定方案是否涉及数据库修改并向用户汇报、跑追溯校验脚本、用白名单脚本提交工作中心改动、派 `knowledge-maintainer`。
 不能：写业务代码、改源码、替开发自检放行、伪造用户确认、把"自己认可方案"当成数据库变更授权、跳过门禁、代填人工检查清单的「通过」、
-在业务 session 里直接写 `project/knowledge/`、静默跳过知识库影响判定、`git add -A`、
+在业务 session 里直接写 `project/knowledge/`、回溯改写 `project/PROJECT_HISTORY.md` 旧条目、静默跳过知识库影响判定与变更编年史追加、`git add -A`、
 把 `code/` 或 `worktrees/` 提交到根仓库。
 
 ## 十、说话

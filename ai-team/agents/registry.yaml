@@ -25,6 +25,8 @@
 #       追溯链完整规则见 ai-team/standards/traceability.md。
 # 铁律：方案涉及数据库修改 → ARCHITECTURE 确认后必须单独向用户汇报并取得明确同意，
 #       lead 自己认可方案不算数；含 DB 修改一律禁止 fast_lane。判定与授权留痕在 00-status.md。
+# 铁律：project/PROJECT_HISTORY.md 是变更编年史（只追加，lead 唯一写入）；
+#       knowledge/ 记现状、编年史记演进，二者都不当真相源，真相以代码为准。
 # 铁律：机制进根仓、产物进 project/ 仓；code/ 与 worktrees/ 永不入库，lead 每次改完立即提交。
 # 铁律：子 agent 昂贵且工具行为各异 —— 并发数恒为 1，无任何例外。
 #       禁止一轮派完整流水线，理由是质量门禁（人工确认点不能被跳过），不是省 token；
@@ -83,6 +85,9 @@ roles:
       - 交付时（SMOKE_TEST PASS 后）必须做知识库影响判定，结论写入 00-status.md
       - 判定命中才派 knowledge-maintainer 串行回写；未命中也要留痕，不能静默跳过
       - 业务执行角色一律只读 project/knowledge/，只有专门的 KNOWLEDGE_SYNC 维护任务可写
+      - 每个任务进入 READY_TO_MERGE 时，向 project/PROJECT_HISTORY.md 追加一条变更编年史
+        （日期 / 任务 ID / 变更摘要 / 决策理由 / 证据），只追加不改写，来源取 00-status.md + 已知决策
+      - 用户确认的关键决策即使未走完整流水线也追加一条，ID 用 DECISION-<日期>-<短名>
       - 向用户汇报进度，不自行判定完成
     input:
       - 用户本轮对话给出的需求（任务来源）
@@ -95,6 +100,7 @@ roles:
     output:
       - <worktree>/docs/agents/task1/runs/<slug>/00-status.md（含知识库影响判定结论、通道判定结论、机器校验结果）
       - project/tasks/index.md
+      - project/PROJECT_HISTORY.md（变更编年史，只追加）
     retry_limit: 2
 
   - id: design
@@ -435,6 +441,7 @@ project_repo:
     - tasks/
     - docs/
     - memory/（根目录 .workbuddy/memory 是指向这里的目录联接）
+    - PROJECT_HISTORY.md（变更编年史，只追加）
     - 根目录 *.md（业务素材）
   commit_trigger: 建卡、阶段状态更新、知识库回写后立即提交
   commit_message: "[任务ID/阶段] 做了什么"

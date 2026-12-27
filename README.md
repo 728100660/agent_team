@@ -93,6 +93,15 @@ worktrees/<repo>/<任务名>/            ← 各任务 worktree，各自独立 g
 
 **维护纪律与触发链**：业务 session 与 `lead` 一律只读本库；唯一可写的是交付后的 `KNOWLEDGE_SYNC` 条件阶段（`SMOKE_TEST` PASS 之后、`READY_TO_MERGE` 之前）。`lead` 必须按 `registry.yaml` 的 `knowledge_sync.triggers` 做一次影响判定并把结论写进 `00-status.md`：命中才派 `knowledge-maintainer` 串行回写，未命中也要写明"无影响 + 理由"，**判定动作本身不可跳过**。多任务交付串行排队，避免多 worktree 并发写冲突。每条结论带 `文件路径:行号`，代码变了以代码为准并报告差异。判定表与触发链同时写在 `project/knowledge/INDEX.md` 第六节（agent 会读的地方）。
 
+### 变更编年史 `project/PROJECT_HISTORY.md`（轻量演进记录）
+
+知识库回答"现在是什么"，编年史回答"怎么一步步改过来的"。骨架见 `ai-team/templates/project-history.md`。
+
+- `lead` 唯一写入，每个任务进入 `READY_TO_MERGE` 时**只追加一行**：日期 / 任务 ID / 变更摘要 / 决策理由（尤其推翻了什么旧方案）/ 证据路径
+- 用户确认的关键决策即便未走完整流水线也记一条（`DECISION-<日期>-<短名>`）
+- **只追加、不改写旧条目**，来源只取 `00-status.md` 与已知决策，不做全仓 diff
+- 不新增角色、不新增门禁阶段；与 `tasks/index.md` 同源同步（index 记当前阶段，编年史记已交付内容）
+
 ### 需求追溯链：影响范围 → 人工检查清单
 
 改一份共享数据，看起来是单文件小改，实际可能波及三个页面。所以流程里有一条强制追溯链：
