@@ -21,7 +21,7 @@
 # 铁律：lead.code 恒为 deny。中枢永远不改业务代码，除非用户明确授权。
 # 铁律：project/knowledge/ 只有 KNOWLEDGE_SYNC 维护任务可写；业务 session 与 lead 一律只读。
 #       flow 里 conditional: true 的阶段表示"判定命中才派，但判定动作本身不可省"。
-# 铁律：影响范围 > 1 个功能点 → 禁止 fast_lane；人工检查清单全部「通过」才允许授权 DONE。
+# 铁律：影响范围 > 1 个功能点 → 禁止 fast_lane；必需自动化用例与人工检查均通过后才允许授权 DONE。
 #       追溯链完整规则见 ai-team/standards/traceability.md。
 # 铁律：方案涉及数据库修改 → ARCHITECTURE 确认后必须单独向用户汇报并取得明确同意，
 #       lead 自己认可方案不算数；含 DB 修改一律禁止 fast_lane。判定与授权留痕在 00-status.md。
@@ -95,7 +95,7 @@ roles:
       - 按需：用户指定继续某任务时读 <worktree>/docs/agents/task1/runs/<slug>/00-status.md
       - 派活前：ai-team/standards/traceability.md 第六节（通道判定）
       - 提交入口：ai-team/scripts/commit-workcenter.ps1（白名单，防误加 code / worktree）
-      - 授权 DONE 前：<worktree>/docs/agents/task1/runs/<slug>/06-acceptance-report.md 的人工检查清单
+      - 授权 DONE 前：<worktree>/docs/agents/task1/runs/<slug>/06-acceptance-report.md 的自动化用例与人工检查结果
       - 交付时：registry.yaml 的 knowledge_sync.triggers 判定表
     output:
       - <worktree>/docs/agents/task1/runs/<slug>/00-status.md（含知识库影响判定结论、通道判定结论、机器校验结果）
@@ -231,9 +231,9 @@ roles:
       - 真实页面端到端测试，记录视口/步骤/结果/截图路径
       - 按 01 影响范围表逐功能点回归，不能只测改动文件所在的页面
       - 需要造环境的异常场景（超时 / 回调重放 / 请求延迟 / 混合状态）自己跑，写进 「自动化用例」段并留证据路径
-      - 从影响范围表派生「人工检查清单」，每个功能点至少一条；每条标 [实操] 或 [核证据]
-      - [实操] 项附「验收前准备」；[核证据] 项附证据路径并与自动化用例同编号
-      - 检查状态一律填「待检查」，只有人能改成「通过 / 不通过」
+      - 按影响范围列自动化用例和必需人工项，两者共同覆盖每个功能点
+      - 真实 API、页面及测试可断言的场景直接记录结果与证据；人工项只留必须由人完成或判断的事项
+      - 自动化项记录通过、不通过、阻塞或未执行；必需人工项由 smoke-tester 填待检查，最终状态由人填写
       - 输出结构化结论：PASS/FAIL + 失败用例清单
       - 失败后必须回到 reviewer 重新审查，不得直接改代码后重测
     input:
@@ -287,7 +287,7 @@ flow:
     owner: smoke-tester
     next_on_pass: KNOWLEDGE_SYNC
     next_on_fail: REVIEW
-    exit_artifact: 06-acceptance-report.md 必须含 「自动化用例」/「验收前准备」/「人工检查清单」三章节（清单由 01 派生，状态全为待检查）
+    exit_artifact: 06-acceptance-report.md 必须含 「自动化用例」/「验收前准备」/「人工检查清单」三章节（验收格式 2，自动化和人工联合覆盖 01）
   # 条件阶段：交付时的知识库影响判定。命中 knowledge_sync.triggers 才派维护角色，
   # 未命中直接跳过进入 READY_TO_MERGE；判定结论必须写进 00-status.md 留痕。
   - stage: KNOWLEDGE_SYNC
@@ -353,7 +353,7 @@ fast_lane:
     - 授权 DONE 前同样跑 validate-traceability.ps1 -ForDone
   abort_if: 改动超出单文件小修范围，或影响功能点数 > 1，退回中枢改派常规开发角色
 
-# 需求追溯链：影响范围表 → 人工检查清单 → DONE 授权
+# 需求追溯链：影响范围表 → 自动化用例与必需人工项 → DONE 授权
 # 完整规则在 standards/traceability.md；章节标题与列名是机器契约，不许改写
 traceability:
   standard: ai-team/standards/traceability.md
@@ -368,23 +368,23 @@ traceability:
     reverse_lookup: 改到共享数据 / 公共组件 / 公共接口时必须 rg -n 反查所有引用点
   checklist:
     artifact: 06-acceptance-report.md
-    definition: 人做判断的清单，不要求人亲手复现
+    definition: 需要人实操、判断或批准的事项；无必需项时声明「本次无必须人工检查项。」
     section_heading: "## 人工检查清单"
     columns: ["#", "操作", "预期", "检查状态"]
     entry_types:
       - "[实操] 人点几下能完成；前置写进验收前准备；禁止 模拟/构造/投递/重放/注入/抓包/限速/造数/mock"
-      - "[核证据] 人只核对证据；预期必须带 .png/.log/.json/.md 路径；自动化区必须有同编号用例"
+      - "[核证据] 必须由人判断或批准；预期带证据路径，自动化区有同编号用例"
     owner: smoke-tester
-    id_rule: 影响范围表字母 + 序号（A1/B1/C1…）；首字母必须存在，每个字母至少一条
+    id_rule: 影响范围表字母 + 序号（A1/B1/C1…）；首字母必须存在，自动化和人工项合起来覆盖每个字母
     status_values: [待检查, 通过, 不通过]
     status_owner: human
     forbidden_expectations: [显示正常, 体验良好, 正常显示, 无异常, 没问题, 正常可用, 一切正常, 符合预期]
   automation_cases:
     artifact: 06-acceptance-report.md
     section_heading: "## 自动化用例"
-    columns: ["#", "场景", "证据路径"]
+    columns: ["#", "场景", "结果", "证据路径"]
     owner: smoke-tester
-    rule: 需造环境的异常场景必须在此，编号与影响范围表字母一致，证据路径带扩展名
+    result_values: [通过, 不通过, 阻塞, 未执行]
   preparation:
     artifact: 06-acceptance-report.md
     section_heading: "## 验收前准备"
@@ -393,9 +393,9 @@ traceability:
     rule: "列出 [实操] 项所需账号、预置任务 ID 与状态、环境地址"
   hard_rules:
     - 影响功能点数 > 1 → 禁止 fast_lane，走完整流水线
-    - 人工检查清单全部「通过」才允许授权 DONE
+    - 必需自动化用例与人工检查均通过后才允许授权 DONE
   validator: ai-team/scripts/validate-traceability.ps1
-  validator_usage: 不带 -ForDone 校验覆盖与措辞；-ForDone 额外要求全部状态为通过
+  validator_usage: 不带 -ForDone 校验联合覆盖和报告格式；-ForDone 额外要求必需自动化用例和人工项均通过
 
 # 人工确认硬门禁（不可跳过，沉默不构成确认）
 hard_gates:
@@ -413,9 +413,9 @@ hard_gates:
     note: 判定动作强制，未命中也要写"无 DB 变更 + 理由"留痕；lead 自己认可方案不算用户同意；
            用户不同意则方案退回 design 重做或本任务终止，不得带病进 DEVELOPMENT
   - before: DONE
-    name: 人工检查清单全通过
+    name: 自动化用例与必需人工检查通过
     evidence: validate-traceability.ps1 -ForDone 的 PASS 输出 + 时间写入 00-status.md
-    note: 状态只能由人改；有「待检查」或「不通过」就不授权，lead 不得解释结论
+    note: 自动化必需项不通过、阻塞或未执行即拦截。人工状态只能由人改，未通过即拦截。
 
 # 两个 git 仓库：机制与实例物理分开，各自可独立演进
 # 工作中心仓（根目录）只追踪机制；project/ 仓追踪项目产物；code/ 与 worktrees/ 各自独立

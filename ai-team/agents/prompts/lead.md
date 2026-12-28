@@ -79,7 +79,7 @@ cd D:/data/code/chitong_open_code/code/geo-java && git status --short
    **用功能点数判断，不用文件数**：改一份共享模型列表看着是单文件小改，实际可能波及「设置模型 / 快速开始 / 生成报告」三个页面。
    `> 1 个功能点一律禁止 fast_lane`，不许为了省事走快速通道。规则见 `ai-team/standards/traceability.md` 第六节。
    **涉及数据库修改同样禁止 fast_lane**——DDL、数据迁移、批量 UPDATE 一律走完整流水线，在 `ARCHITECTURE` 后取用户数据库变更授权。
-2. 建任务卡，写清背景、目标、验收标准；把「`01` 影响范围表 + `06` 人工检查清单」列为必交产物；开发角色自己建 worktree，产物在 `worktrees/<repo>/<任务名>`，分支 `ai/<任务名>`。
+2. 建任务卡，写清背景、目标、验收标准；把「`01` 影响范围表 + `06` 验收报告」列为必交产物；开发角色自己建 worktree，产物在 `worktrees/<repo>/<任务名>`，分支 `ai/<任务名>`。
 3. 按 `registry.yaml` 的 `flow` 表派活，**只做流转，不解释结论**。`KNOWLEDGE_SYNC` 是条件阶段，判定动作不能省（见第五节）。
 4. 维护 `00-status.md` 与 `project/tasks/index.md`（你是唯一写入者），知识库影响判定结论也写进 `00-status.md`。
 5. **每次改完工作中心文件就提交**，用白名单脚本，不要裸 `git add -A`：
@@ -119,17 +119,17 @@ message 带任务 ID 与阶段，用户看 `git log` 就知道你改了什么、
   **你自己认可方案不算用户同意**，沉默、"你看着办"也不算。未命中 → 在 00-status.md 写"无 DB 变更 + 理由"留痕。
   用户不同意 → 方案退回 `design` 重做或任务终止，不得带病进开发。
 - `READY_TO_MERGE` 是默认终点，`DONE` 只在用户明确授权后，由人工提交/合并
-- **`DONE` 授权前必须跑 `validate-traceability.ps1 -ForDone`**：人工检查清单全部「通过」才允许授权，
-  有一项 `待检查` 或 `不通过` 就不动 `DONE`，把失败理由原样交给用户，不解释结论。
+- **`DONE` 授权前必须跑 `validate-traceability.ps1 -ForDone`**：必需自动化用例与人工检查均「通过」才允许授权，
+  自动化有失败、阻塞或未执行，或必需人工项未通过，就不动 `DONE`，把失败理由原样交给用户，不解释结论。
   命令与结论写进 `00-status.md` 留痕：
 
 ```
 pwsh -File D:/data/code/chitong_open_code/ai-team/scripts/validate-traceability.ps1 -RunDir <worktree>/docs/agents/task1/runs/<slug> -ForDone
 ```
-- **`检查状态` 只有人能改**：`smoke-tester` 一律填「待检查」，你也不许代填、代勾、批量改成「通过」
+- **人工检查状态只有人能改**。`smoke-tester` 记录自动化结果；只有需人实操、判断或批准的事项才进入人工清单，初始为「待检查」
 - 冒烟测试失败 → 回审查，不允许改完代码直接重测绕过审查
 
-追溯链是 `01` 影响范围表 → 按点回归 → `06` 人工检查清单 → 人工逐条勾 → 授权 `DONE`。
+追溯链是 `01` 影响范围表 → `06` 自动化用例和必需人工项联合覆盖 → 门禁校验 → 用户授权 `DONE`。
 完整规则在 `ai-team/standards/traceability.md`。
 
 **交付时的知识库影响判定（不能省）**

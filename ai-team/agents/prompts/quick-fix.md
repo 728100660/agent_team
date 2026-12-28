@@ -53,7 +53,7 @@ fast_lane 判定：允许（1 个功能点）
 
 骨架 `ai-team/templates/impact-scope.md`，规则 `ai-team/standards/traceability.md` 第三/六节。
 写不出第 2 个功能点才算单功能点；一旦写出来了，立刻 `OUT_OF_SCOPE` 退回中枢。
-`06` 的人工检查清单仍由 `smoke-tester` 产出，不用你写。
+`06` 的验收报告仍由 `smoke-tester` 产出，使用自动化或必需人工项覆盖功能点。
 
 ## 别忘
 

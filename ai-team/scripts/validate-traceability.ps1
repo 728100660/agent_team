@@ -1,40 +1,25 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    校验需求追溯链：01 影响范围表 <-> 06 人工检查清单，以及 DONE 授权门禁。
+    校验 01 影响范围表与 06 验收报告，以及 DONE 授权门禁。
 
 .DESCRIPTION
-    存在的理由：不让"人工检查清单"变成一份没人核对的装饰。
-    只做机器能判定的事——章节是否存在、编号是否一一对应、预期措辞是否可观察、
-    状态是否合法、-ForDone 时是否全部通过。结果是 PASS/FAIL，模型无法反驳。
-
-    机器契约（不许改写）：
-      01-requirements-and-design.md 里的固定章节   ## 影响范围表
+    格式 2 机器契约：
+      01-requirements-and-design.md 里的固定章节 ## 影响范围表
         列：# | 功能点 | 入口 / 页面 | 代码位置 | 回归要求
         表后必须写：影响功能点数：N
-      06-acceptance-report.md       里的固定章节：
-        ## 自动化用例      列：# | 场景 | 证据路径
+      06-acceptance-report.md 声明「验收格式：2」，含固定章节：
+        ## 自动化用例      列：# | 场景 | 结果 | 证据路径
         ## 验收前准备      列：项 | 内容
         ## 人工检查清单    列：# | 操作 | 预期 | 检查状态
-        操作列必须以 [实操] 或 [核证据] 开头
-
-    校验项：
-      1. 4 个固定章节都存在
-      2. 影响范围表编号唯一、列齐全、声明点数 = 实际行数
-      3. 清单每个编号首字母能在影响范围表找到（无孤儿检查项）
-      4. 影响范围表每个字母在清单至少有一条检查项（无漏测）
-      5. 预期不含模糊词，检查状态取值合法，操作列类型标记合法
-      6. [实操] 不含人做不到的动作词，且有验收前准备
-      7. [核证据] 预期有证据路径，且自动化区有同编号用例
-      8. -ForDone：所有检查状态必须为「通过」
-
-    完整规则见 ai-team/standards/traceability.md。
+      自动化与人工检查共同覆盖影响范围。已执行的自动化用例须有证据路径。
+      无格式声明的旧报告沿用旧版人工覆盖及授权门禁。
 
 .PARAMETER RunDir
     一次运行的交付物目录，通常是 <worktree>/docs/agents/task1/runs/<slug>。
 
 .PARAMETER ForDone
-    DONE 授权前的严格模式：额外要求所有状态为「通过」。
+    DONE 授权前的严格模式，要求必需用例和人工检查结果均为「通过」。
 
 .EXAMPLE
     pwsh -File .\validate-traceability.ps1 -RunDir D:\...\runs\my-task
@@ -96,7 +81,7 @@ function Get-SectionLines {
 
 # 只取章节内第一张连续表格；表后遇到非空非表格行就停，避免把示例/说明表格算进来
 function Get-TableRows {
-    param([string[]]$Lines)
+    param([string[]]$Lines, [switch]$AllRows)
     $rows = New-Object System.Collections.ArrayList
     $started = $false
     foreach ($line in $Lines) {
@@ -110,7 +95,7 @@ function Get-TableRows {
             [void]$rows.Add([pscustomobject]@{ Cells = $cells })
             $started = $true
         }
-        elseif ($started) {
+        elseif ($started -and -not $AllRows) {
             if ($t -eq '') { continue }
             break
         }
@@ -120,9 +105,13 @@ function Get-TableRows {
 
 # 状态允许带图标；先判「不通过」再判「通过」，否则「不通过」会被误判
 function Get-CheckStatus {
-    param([string]$Raw)
+    param([string]$Raw, [switch]$Exact)
     if (-not $Raw) { return $null }
     $s = $Raw -replace '[^\p{L}\p{N}]', ''
+    if ($Exact) {
+        if ($s -in @('待检查', '通过', '不通过')) { return $s }
+        return $null
+    }
     if ($s -match '不通过') { return '不通过' }
     if ($s -match '通过') { return '通过' }
     if ($s -match '待检查') { return '待检查' }
@@ -169,6 +158,22 @@ if ($sec01.Count -eq 0 -or $secAuto.Count -eq 0 -or $secPrep.Count -eq 0 -or $se
     exit 1
 }
 $autoText = $secAuto -join "`n"
+$formatLines = @($lines06 | Where-Object { $_ -match '^\s*验收格式\s*[：:]' })
+$isV2 = $formatLines.Count -eq 1 -and $formatLines[0].Trim() -match '^验收格式\s*[：:]\s*2$'
+$autoHeaderPattern = '^\s*\|\s*#\s*\|\s*场景\s*\|\s*结果\s*\|\s*证据路径\s*\|\s*$'
+$autoHeaderCount = @($secAuto -match $autoHeaderPattern).Count
+if (-not $isV2 -and ($formatLines.Count -gt 0 -or $autoHeaderCount -gt 0)) {
+    Write-Host '结论：FAIL（格式 2 报告必须有且仅有一行「验收格式：2」）' -ForegroundColor Red
+    exit 1
+}
+if ($isV2) {
+    $scopeHeadingCount = @($lines01 | Where-Object { $_.Trim() -eq '## 影响范围表' }).Count
+    Write-Check '01 的 ## 影响范围表 恰好出现一次' ($scopeHeadingCount -eq 1) ('实际 ' + $scopeHeadingCount + ' 次')
+    foreach ($heading in @('## 自动化用例', '## 验收前准备', '## 人工检查清单')) {
+        $count = @($lines06 | Where-Object { $_.Trim() -eq $heading }).Count
+        Write-Check ('06 的 ' + $heading + ' 恰好出现一次') ($count -eq 1) ('实际 ' + $count + ' 次')
+    }
+}
 
 # ---------- 影响范围表 ----------
 $scopeRows = @(Get-TableRows -Lines $sec01)
@@ -203,16 +208,68 @@ $declaredOk = ($null -ne $declared) -and ($declared -eq $scopeRows.Count)
 Write-Check '影响功能点数声明与实际行数一致' $declaredOk ('声明 ' + $(if ($null -eq $declared) { '缺失' } else { $declared }) + ' / 实际 ' + $scopeRows.Count)
 
 # ---------- 人工检查清单 ----------
-$checkRows = @(Get-TableRows -Lines $sec06)
-Write-Check '人工检查清单有数据行' ($checkRows.Count -gt 0) ('实际 ' + $checkRows.Count + ' 行')
+$checkRows = @(Get-TableRows -Lines $sec06 -AllRows:$isV2)
+$manualEmptyCount = @($sec06 | Where-Object { $_.Trim() -eq '本次无必须人工检查项。' }).Count
+$manualEmpty = $manualEmptyCount -eq 1
+if ($isV2) {
+    $validManualSection = ($checkRows.Count -gt 0 -and $manualEmptyCount -eq 0) -or ($checkRows.Count -eq 0 -and $manualEmpty)
+    Write-Check '人工检查清单有数据行或声明无必需人工项' $validManualSection ('实际 ' + $checkRows.Count + ' 行')
+    if ($checkRows.Count -gt 0) {
+        $manualHeaderPattern = '^\s*\|\s*#\s*\|\s*操作\s*\|\s*预期\s*\|\s*检查状态\s*\|\s*$'
+        Write-Check '人工检查清单表头完整' (@($sec06 -match $manualHeaderPattern).Count -eq 1)
+    }
+}
+else {
+    Write-Check '人工检查清单有数据行' ($checkRows.Count -gt 0) ('实际 ' + $checkRows.Count + ' 行')
+}
 
 $checkLetters = New-Object System.Collections.ArrayList
 $checkBad = New-Object System.Collections.ArrayList
-$statuses = New-Object System.Collections.ArrayList
 $seenIds = New-Object System.Collections.ArrayList
 $notApproved = New-Object System.Collections.ArrayList
 $manualIds = New-Object System.Collections.ArrayList
 $evidenceIds = New-Object System.Collections.ArrayList
+
+# ---------- 自动化用例（格式 2） ----------
+$autoIds = @{}
+$autoNotPassed = New-Object System.Collections.ArrayList
+if ($isV2) {
+    $autoRows = @(Get-TableRows -Lines $secAuto -AllRows)
+    $autoEmptyCount = @($secAuto | Where-Object { $_.Trim() -eq '本次无必需自动化用例。' }).Count
+    $hasAutoTable = $autoRows.Count -gt 0 -and $autoHeaderCount -eq 1 -and $autoEmptyCount -eq 0
+    $hasAutoEmptyDeclaration = $autoRows.Count -eq 0 -and $autoEmptyCount -eq 1
+    Write-Check '自动化主表有数据行及结果列或声明无必需自动化用例' ($hasAutoTable -or $hasAutoEmptyDeclaration) ('实际 ' + $autoRows.Count + ' 行')
+    $autoBad = New-Object System.Collections.ArrayList
+    foreach ($row in $autoRows) {
+        $c = $row.Cells
+        $id = $c[0]
+        if ($id -cnotmatch '^[A-Z]\d+$') {
+            [void]$autoBad.Add(('自动化编号「' + $id + '」不符合 字母+序号（如 A1）'))
+            continue
+        }
+        if ($autoIds.ContainsKey($id)) {
+            [void]$autoBad.Add(('自动化用例「' + $id + '」重复'))
+            continue
+        }
+        $autoIds[$id] = $true
+        $letter = $id.Substring(0, 1)
+        if ($checkLetters -notcontains $letter) { [void]$checkLetters.Add($letter) }
+        if ($c.Count -ne 4) {
+            [void]$autoBad.Add(($id + ' 自动化列数必须为 4（# / 场景 / 结果 / 证据路径）'))
+            continue
+        }
+        if (-not $c[1]) { [void]$autoBad.Add(($id + ' 自动化场景为空')) }
+        $result = $c[2]
+        if ($result -notin @('通过', '不通过', '阻塞', '未执行')) {
+            [void]$autoBad.Add(($id + ' 自动化结果「' + $result + '」非法'))
+        }
+        if ($result -in @('通过', '不通过') -and $c[3] -notmatch $evidencePattern) {
+            [void]$autoBad.Add(($id + ' 已执行但缺少带扩展名的证据路径'))
+        }
+        if ($result -ne '通过') { [void]$autoNotPassed.Add(($id + '=' + $result)) }
+    }
+    Write-Check '自动化编号 / 场景 / 结果 / 证据合法' ($autoBad.Count -eq 0) ($autoBad -join '；')
+}
 
 foreach ($row in $checkRows) {
     $c = $row.Cells
@@ -225,8 +282,8 @@ foreach ($row in $checkRows) {
     if ($seenIds -contains $id) { [void]$checkBad.Add(('检查项「' + $id + '」重复')) }
     else { [void]$seenIds.Add($id) }
     if ($checkLetters -notcontains $letter) { [void]$checkLetters.Add($letter) }
-    if ($c.Count -lt 4) {
-        [void]$checkBad.Add(($id + ' 列数不足 4（# / 操作 / 预期 / 检查状态）'))
+    if ($c.Count -lt 4 -or ($isV2 -and $c.Count -ne 4)) {
+        [void]$checkBad.Add(($id + ' 人工检查列数不符（# / 操作 / 预期 / 检查状态）'))
         continue
     }
     if (-not $c[1]) {
@@ -260,12 +317,12 @@ foreach ($row in $checkRows) {
         [void]$checkBad.Add(($id + ' 是 [核证据] 但预期没有具体证据路径（.png / .log / .json / .md）'))
     }
     # 必须大小写敏感：-match 默认不敏感，会把证据路径里的 b1.log 当成用例 B1
-    if (($evidenceIds -contains $id) -and ($autoText -cnotmatch ('(?<![A-Z0-9])' + [regex]::Escape($id) + '(?![0-9])'))) {
-        [void]$checkBad.Add(($id + ' 是 [核证据] 但 ## 自动化用例 段找不到同编号用例'))
+    if ($evidenceIds -contains $id) {
+        $hasCase = if ($isV2) { $autoIds.ContainsKey($id) } else { $autoText -cmatch ('(?<![A-Z0-9])' + [regex]::Escape($id) + '(?![0-9])') }
+        if (-not $hasCase) { [void]$checkBad.Add(($id + ' 是 [核证据] 但 ## 自动化用例 段找不到同编号用例')) }
     }
-    $st = Get-CheckStatus -Raw $c[3]
+    $st = Get-CheckStatus -Raw $c[3] -Exact:$isV2
     if (-not $st) { [void]$checkBad.Add(($id + ' 检查状态「' + $c[3] + '」非法（只允许 待检查 / 通过 / 不通过）')) }
-    else { [void]$statuses.Add($st) }
     if ($st -ne '通过') { [void]$notApproved.Add(($id + '=' + $(if ($st) { $st } else { '非法' }))) }
 }
 Write-Check '检查清单编号 / 类型 / 措辞 / 状态合法' ($checkBad.Count -eq 0) $(if ($checkBad.Count) { ($checkBad -join '；') } else { ($checkRows.Count.ToString() + ' 项') })
@@ -284,7 +341,8 @@ foreach ($l in $scopeLetters) { if ($checkLetters -notcontains $l) { $missed += 
 Write-Check '无漏测（每个功能点至少一条检查项）' ($missed.Count -eq 0) $(if ($missed.Count) { ('漏测 ' + ($missed -join ', ')) } else { ('覆盖 ' + $scopeLetters.Count + ' 个功能点') })
 
 if ($ForDone) {
-    Write-Check '人工检查清单全部「通过」' ($notApproved.Count -eq 0 -and $checkRows.Count -gt 0) $(if ($notApproved.Count) { ($notApproved -join '，') } else { '' })
+    if ($isV2) { Write-Check '必需自动化用例全部「通过」' ($autoNotPassed.Count -eq 0) ($autoNotPassed -join '，') }
+    Write-Check '必需人工检查全部「通过」' ($notApproved.Count -eq 0 -and ($checkRows.Count -gt 0 -or ($isV2 -and $manualEmpty))) ($notApproved -join '，')
 }
 
 # ---------- 结论 ----------
@@ -301,5 +359,5 @@ if ($script:problems.Count -eq 0) {
 Write-Host '失败项：' -ForegroundColor Red
 foreach ($p in $script:problems) { Write-Host ('  - ' + $p) -ForegroundColor Red }
 Write-Host '结论：FAIL' -ForegroundColor Red
-if ($ForDone) { Write-Host '禁止授权 DONE：人工检查清单未全部通过。' -ForegroundColor Red }
+if ($ForDone) { Write-Host '禁止授权 DONE：验收门禁未通过。' -ForegroundColor Red }
 exit 1
