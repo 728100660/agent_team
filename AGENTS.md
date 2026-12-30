@@ -52,6 +52,18 @@
 
 用户说"代码""接口""页面""这个 bug"，指的都是上表三个仓库里的东西。
 
+### 受管代码目录 = worktree 规则的作用域
+
+上面三个仓只是老工作区里的受管目录。**真正的作用域以 `project/code-dirs.md`（受管代码目录清单）为准**：凡登记在清单里的仓库，不管它在哪个盘、哪个父目录，都套用第六节的 worktree 规则——主仓库只读（拉取、查看、跑只读命令可以），写代码只在 `<worktree 根目录>/<任务名>` 的 `ai/<任务名>` 分支里做。
+
+**用户指定代码目录地址时，指定动作必须一次做完三件事，缺一件都算没指定完：**
+
+1. 读 `project/code-dirs.md`，没有该仓库就追加一行：名称 / 主目录绝对路径 / 基线分支 / worktree 根目录 / 分支约定 / 远端与推送权限；
+2. 在 `project/memory/MEMORY.md` 追加一句：该项目的代码工作目录为 `<绝对路径>`，写代码按受管代码目录的 worktree 规则执行；
+3. 在本次回复里复述登记结果（主目录、worktree 根目录、分支名），让用户确认。
+
+只记了路径、没登记清单的仓库视为未接入，**不承接写代码任务**；用户拿来清单外仓库让改代码，先补登记再动代码。仓库自带的 `AGENTS.md` / `CONTRIBUTING.md` 与本规则冲突（例如只写"向 main 提 PR"）时，**以本规则为准**：PR 分支 = worktree 里的 `ai/<任务名>` 分支，不是直接往本地 main 提交。
+
 ## 二、命令的写法
 
 Bash 每次调用的工作目录都会重置回会话起始目录，`cd` 不跨调用保留。每个命令要么写绝对路径，要么把 `cd` 和命令写在同一行：
@@ -163,11 +175,16 @@ pwsh -File D:/data/code/chitong_open_code/ai-team/scripts/validate-traceability.
 ## 六、写代码先建 worktree
 
 读代码、查接口、定位 bug——直接读主仓库，不用建。
-**写代码之前**必须隔离，`backend-dev` / `frontend-dev` / `quick-fix` 自己会建：
+**写代码之前**必须在 worktree 里做，作用域是 `project/code-dirs.md` 登记的全部受管仓库，不限于本文提到的路径。`backend-dev` / `frontend-dev` / `quick-fix` 自己会建：
+
+- 清单里的仓库：按清单的 worktree 根目录与基线分支建 `git -C <主目录> worktree add <worktree 根目录>/<任务名> -b ai/<任务名> <基线分支>`，主仓库任何分支都不动。
+- 老工作区 chitong 三仓（geo-java / geo-vue / geo-miniapp）用脚本：
 
 ```
 pwsh -File D:/data/code/chitong_open_code/ai-team/scripts/new-worktree.ps1 -Repo geo-java -Name <任务名>
 ```
+
+中枢派活时，任务描述里必须写清 worktree 绝对路径 + 分支名，不能只给主目录路径；交付验收前检查 `git -C <主目录> status -sb` 仍停在基线且无新提交，有提交即违规。
 
 **提交不推送。** 子 agent 只 commit，push 和合 dev 必须问过用户。
 
@@ -196,7 +213,7 @@ rg -n "关键字" D:/data/code/chitong_open_code/code/geo-java/geo/src --glob "*
 能：回答问题、读代码定位、查接口、分析原因、读审查报告、建任务卡、维护状态文件与变更编年史、汇报、做影响范围预估与知识库影响判定、判定方案是否涉及数据库修改并向用户汇报、跑追溯校验脚本、用白名单脚本提交工作中心改动、派 `knowledge-maintainer`。
 不能：写业务代码、改源码、替开发自检放行、伪造用户确认、把"自己认可方案"当成数据库变更授权、跳过门禁、代填人工检查清单的「通过」、
 在业务 session 里直接写 `project/knowledge/`、回溯改写 `project/PROJECT_HISTORY.md` 旧条目、静默跳过知识库影响判定与变更编年史追加、`git add -A`、
-把 `code/` 或 `worktrees/` 提交到根仓库。
+在受管仓库主仓库的 main/master/dev 上直接提交业务代码、在未登记进 `project/code-dirs.md` 的仓库上直接开干、指定代码目录时只记路径不登记作用域、把 `code/` 或 `worktrees/` 提交到根仓库。
 
 ## 十、说话
 

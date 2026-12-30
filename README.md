@@ -74,6 +74,8 @@ worktrees/<repo>/<任务名>/            ← 各任务 worktree，各自独立 g
 
 **铁律：不在 `project/` 里改机制，也不在工作中心仓里留产物。** 两个项目都调优机制时改工作中心仓，走正常 pull/merge；项目特有的信息各写各的 `project/`，不会撞车。换项目 = 换 `project/` + `code/`，机制层一行不动。
 
+**worktree 规则的作用域 = `project/code-dirs.md`（受管代码目录清单）**。表里登记的仓库不论在哪个盘、哪个父目录都套 worktree 规则：主目录任何分支只读，改动只在 `<worktree 根目录>/<任务名>` 的 `ai/<任务名>` 分支里做。用户指定或更换代码目录时必须同步登记清单（并写进 `project/memory/MEMORY.md`），只记路径不算完成；未登记的仓库不承接写代码任务。仓库自带 `AGENTS.md` 与本规则冲突时以清单规则为准。
+
 ### 中央知识库 `project/knowledge/`（人工维护资产）
 
 六份文档，是项目级认知地图，**不是**真相源、也**不是**生成物——它是从代码和现有文档提炼出来的人工维护资产：
@@ -373,7 +375,12 @@ git -C code/geo-miniapp rev-parse --short HEAD
 AGENTS.md 和每个提示词里都写了禁令：禁止全仓遍历，先 `rg` 定位再读片段，单次任务工具调用 ≤ 40 次。
 
 **Q：worktree 在哪里？**
-`worktrees/<repo>/<任务名>`，分支 `ai/<任务名>`。子 agent 只 commit，push 和合 dev 必须问用户。
+先查 `project/code-dirs.md`：表里登记了每个受管仓库的主目录、基线、worktree 根目录与分支约定。
+老工作区里是 `worktrees/<repo>/<任务名>`；外部仓库是 `<worktree 根目录>/<任务名>`，分支统一 `ai/<任务名>`。
+子 agent 只 commit，push 和合 dev 必须问用户。
+
+**Q：用户指定了一个新的代码目录，要做什么？**
+三步缺一不可：① 在 `project/code-dirs.md` 追加一行（主目录、基线、worktree 根目录、分支 `ai/<任务名>`、推送权限）；② 在 `project/memory/MEMORY.md` 记下该项目的代码工作目录与 worktree 规则；③ 在回复里复述登记结果。只记路径不登记清单 = 作用域没绑定，等于没有规则。
 
 **Q：明明只改一个文件，为什么被要求走完整流水线？**
 判断标准是**影响功能点数**，不是文件数。改一份共享模型列表是单文件，但会波及
